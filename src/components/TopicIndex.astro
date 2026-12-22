@@ -1,0 +1,28 @@
+---
+// Every topic that has content, with a count and the kinds of item it covers.
+import { countTopics, type Item } from '../lib/content';
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	items: Item[];
+}
+
+const topics = countTopics(Astro.props.items);
+---
+
+{
+	topics.length === 0 ? (
+		<p class="empty">Topics appear here once there is content.</p>
+	) : (
+		<ul>
+			{topics.map((topic) => (
+				<li>
+					<button type="button" class="tagchip" data-topic={topic.key} aria-pressed="false">
+						{topicLabel(topic.key)} ({topic.count})
+					</button>
+					<span class="small muted">{topic.kinds.join(' · ')}</span>
+				</li>
+			))}
+		</ul>
+	)
+}

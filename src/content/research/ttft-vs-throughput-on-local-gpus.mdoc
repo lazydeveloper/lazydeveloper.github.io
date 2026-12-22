@@ -1,0 +1,20 @@
+---
+title: Time to first token vs throughput on local GPUs
+question: On a local GPU, does time to first token or steady-state tok/s better predict whether a model feels usable?
+status: draft
+date: 2026-12-05
+topics: []
+project: quantization-on-a-single-gpu
+benchmarks:
+  - qwen3-8b-q5-k-m-rtx-4090
+  - qwen3-8b-q4-k-m-rtx-4090
+---
+Sample research note from the prototype. The text and numbers are placeholders: replace or delete this entry.
+
+## Method
+
+Same prompts, same seeds, median of 3 runs on one GPU through llama.cpp. TTFT measured from request to first token; throughput measured over the full generation.
+
+## Findings
+
+TTFT tracks perceived responsiveness better than tok/s once the KV cache is warm. A model with lower throughput but faster prefill feels snappier in interactive use.

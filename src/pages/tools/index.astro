@@ -1,0 +1,8 @@
+---
+import List from '../../layouts/List.astro';
+import { getItems } from '../../lib/content';
+
+const items = (await getItems()).filter((item) => item.kind === 'tool');
+---
+
+<List title="Tools & packages" intro="Things you can install or run: repository, install command, version and status." items={items} />

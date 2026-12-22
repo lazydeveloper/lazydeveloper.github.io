@@ -1,0 +1,14 @@
+name: Shiva
+tagline: AI lab — local models, benchmarks, tools
+bio: I'm an AI engineer. I was a software developer, and now I research AI models — I spend most of my time running models on my local infrastructure and recording their performance and benchmarks. I also build software and tools around them.
+quote: ''
+since: ''
+email: hi@shiva.dev
+facts: []
+links:
+  - label: GitHub
+    url: https://github.com/lazydeveloper
+  - label: CV
+    url: /cv/
+  - label: RSS
+    url: /rss.xml

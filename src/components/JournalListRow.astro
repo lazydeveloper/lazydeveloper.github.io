@@ -1,0 +1,62 @@
+---
+// One journal entry in the directory (Programs-style) list: title link +
+// date + kind/draft pills, excerpt, meta line with topic keyword pills,
+// and right-aligned reading-time stats.
+import { fmtDate } from '../lib/content';
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	href: string;
+	title: string;
+	date: Date;
+	excerpt?: string;
+	/** Topic keys, shown as keyword pills. */
+	topics?: string[];
+	draft?: boolean;
+	/** Entry body, used only to estimate reading time. */
+	body?: string;
+}
+
+const { href, title, date, excerpt, topics = [], draft = false, body = '' } = Astro.props;
+const minutes = Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200));
+---
+
+<article
+	class="list-row"
+	data-item
+	data-topics={topics.join(' ')}
+	data-search={`${title} ${excerpt ?? ''}`}
+	data-draft={draft ? '1' : '0'}
+	data-date={fmtDate(date)}
+	data-title={title.toLowerCase()}
+	data-minutes={minutes}
+>
+	<div class="list-row-left">
+		<div class="list-row-title">
+			<a class="pkg-name-lg" href={href}>{title}</a>
+			<span class="pkg-ver">{fmtDate(date)}</span>
+			<span class="kind-pill kind-lib">journal</span>
+			{draft && <span class="proof-inline proof-warn">draft</span>}
+		</div>
+		{excerpt && <p class="list-row-desc">{excerpt}</p>}
+		<div class="list-row-meta">
+			<span class="meta-item">Published {fmtDate(date)}</span>
+			{
+				topics.length > 0 && (
+					<span class="kw-inline-list">
+						{topics.map((topic) => (
+							<button type="button" class="kw-pill" data-topic={topic}>{topicLabel(topic)}</button>
+						))}
+					</span>
+				)
+			}
+		</div>
+	</div>
+	<div class="list-row-right">
+		<div class="row-stats-stack">
+			<div class="row-metric"><strong>{minutes}</strong> min read</div>
+			<div class="row-metric"><strong>{topics.length}</strong> topics</div>
+		</div>
+		<a class="row-copy-btn" href={href}>Read →</a>
+	</div>
+</article>

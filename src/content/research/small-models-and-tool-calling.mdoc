@@ -1,0 +1,19 @@
+---
+title: Small models and tool calling
+question: At what model size does tool calling become reliable enough to build on, and what breaks first?
+status: draft
+date: 2026-11-22
+topics: []
+benchmarks:
+  - phi-4-q4-k-m-cpu-only
+  - mistral-7b-q4-k-m-m-series
+---
+Sample research note from the prototype. The text and numbers are placeholders: replace or delete this entry.
+
+## Method
+
+A fixed set of tool-use tasks with structured outputs, run at temperature 0, scored on schema validity and argument correctness.
+
+## Findings
+
+Schema validity breaks before argument correctness as models shrink. Constraining the output format matters more than the model size in this sample.

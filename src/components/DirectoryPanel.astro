@@ -1,0 +1,25 @@
+---
+// One home directory panel: a heading with a "View all" link and a list of
+// compact rows. The row content comes from the default slot.
+interface Props {
+	title: string;
+	href: string;
+	/** Right-aligned note next to the title, for example "5 records". */
+	tag?: string;
+}
+
+const { title, href, tag } = Astro.props;
+---
+
+<section>
+	<div class="dir-panel-head">
+		<h2 class="dir-panel-title">
+			{title}
+			{tag && <span class="muted small"> · {tag}</span>}
+		</h2>
+		<a class="dir-panel-more" href={href}>View all →</a>
+	</div>
+	<div class="pkg-list">
+		<slot />
+	</div>
+</section>

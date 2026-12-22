@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import Entry from '../../layouts/Entry.astro';
+import { getItems, getTools } from '../../lib/content';
+
+export async function getStaticPaths() {
+	return (await getTools()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const item = (await getItems()).find((other) => other.kind === 'tool' && other.id === entry.id)!;
+const { Content } = await render(entry);
+---
+
+<Entry item={item} section="Tools" ver={data.version ? `v${data.version}` : undefined} pills={[data.kind, data.status]}>
+	{
+		data.install && (
+			<div class="install">
+				<code>{data.install}</code>
+				<button type="button" data-copy={data.install}>copy</button>
+			</div>
+		)
+	}
+	<Content />
+</Entry>

@@ -1,0 +1,8 @@
+---
+import List from '../../layouts/List.astro';
+import { getItems } from '../../lib/content';
+
+const items = (await getItems()).filter((item) => item.kind === 'research');
+---
+
+<List title="Research" intro="Evidence: a question, a method, findings and a way to reproduce them." items={items} />

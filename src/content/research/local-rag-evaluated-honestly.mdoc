@@ -1,0 +1,15 @@
+---
+title: Local RAG, evaluated honestly
+question: In a local RAG pipeline, which stage decides answer quality?
+status: draft
+date: 2026-11-09
+topics: []
+benchmarks: []
+---
+Sample research note from the prototype. The text is a placeholder: replace or delete this entry.
+
+## Findings
+
+Chunking strategy and embedding choice mattered more than which chat model generated the answer. The eval scores retrieval and answer quality separately, so a failure can be traced to the right stage.
+
+Evaluate retrieval first. A fluent answer built on the wrong chunks is still a wrong answer.

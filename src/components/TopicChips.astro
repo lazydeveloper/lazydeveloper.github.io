@@ -1,0 +1,18 @@
+---
+// Topic buttons. Clicking one highlights related items on the page; they are not links.
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	topics: string[];
+}
+
+const { topics } = Astro.props;
+---
+
+{
+	topics.map((key) => (
+		<button type="button" class="tagchip" data-topic={key} aria-pressed="false">
+			{topicLabel(key)}
+		</button>
+	))
+}

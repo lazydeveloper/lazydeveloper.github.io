@@ -1,0 +1,46 @@
+---
+// One journal entry in the home journal block, in the maraca.dev compact-row
+// style: mono title + date + draft pill on top, one-line excerpt, topic
+// keyword pills, and right-aligned reading time / topic count.
+import { fmtDate } from '../lib/content';
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	href: string;
+	title: string;
+	date: Date;
+	excerpt?: string;
+	/** Topic keys, shown as keyword pills. */
+	topics?: string[];
+	draft?: boolean;
+	/** Entry body, used only to estimate reading time. */
+	body?: string;
+}
+
+const { href, title, date, excerpt, topics = [], draft = false, body = '' } = Astro.props;
+const minutes = Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200));
+---
+
+<a class="compact-row" data-item data-topics={topics.join(' ')} href={href}>
+	<span class="compact-row-main">
+		<span class="compact-row-top">
+			<span class="pkg-name">{title}</span>
+			<span class="pkg-ver">{fmtDate(date)}</span>
+			{draft && <span class="proof-inline proof-warn">draft</span>}
+		</span>
+		{excerpt && <span class="compact-row-desc">{excerpt}</span>}
+		{
+			topics.length > 0 && (
+				<span class="kw-inline-list">
+					{topics.map((topic) => (
+						<span class="kw-pill">{topicLabel(topic)}</span>
+					))}
+				</span>
+			)
+		}
+	</span>
+	<span class="compact-row-right">
+		<span class="row-stat-primary">{minutes} min read</span>
+		<span class="row-stat-sub">{topics.length} topics</span>
+	</span>
+</a>

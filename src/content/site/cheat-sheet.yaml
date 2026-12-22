@@ -1,0 +1,14 @@
+rows:
+  - useCase: Everyday chat
+    startWith: Qwen3-8B Q5_K_M
+    memory: ~5.5 GB
+    notes: Sample row
+  - useCase: Long docs
+    startWith: 8B Q4 with a large context
+    memory: ~12 GB
+    notes: Sample row
+  - useCase: No GPU
+    startWith: Phi-4 Q4
+    memory: ~5 GB RAM
+    notes: Sample row
+draft: true

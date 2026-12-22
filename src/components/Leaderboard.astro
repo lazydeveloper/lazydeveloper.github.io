@@ -1,0 +1,61 @@
+---
+// Sortable table of benchmark records. Click a column header to sort.
+import type { CollectionEntry } from 'astro:content';
+import { fmtDate } from '../lib/content';
+import { detectTopics } from '../lib/topics';
+
+interface Props {
+	records: CollectionEntry<'benchmarks'>[];
+	/** Add run date and status columns (the full benchmarks page). */
+	full?: boolean;
+}
+
+const { records, full = false } = Astro.props;
+const best = Math.max(1, ...records.map((record) => record.data.score ?? 0));
+const topicsOf = (data: CollectionEntry<'benchmarks'>['data']) =>
+	detectTopics(`${data.title} ${data.model} ${data.quant} ${data.hardware} ${data.method ?? ''}`).join(' ');
+---
+
+<table data-sortable>
+	<thead>
+		<tr>
+			<th data-sort="text"><button type="button">Model</button></th>
+			<th data-sort="text"><button type="button">Quant</button></th>
+			<th data-sort="text"><button type="button">Hardware</button></th>
+			<th class="num" data-sort="num"><button type="button">tok/s</button></th>
+			<th class="num" data-sort="num"><button type="button">TTFT ms</button></th>
+			<th class="num" data-sort="num" aria-sort="descending"><button type="button">Score</button></th>
+			<th>Verdict</th>
+			{full && <th data-sort="text"><button type="button">Run</button></th>}
+		</tr>
+	</thead>
+	<tbody>
+		{
+			records.map(({ id, data }) => (
+				<tr data-item data-topics={topicsOf(data)}>
+					<td>
+						<a href={`/benchmarks/${id}/`}>{data.model}</a>
+					</td>
+					<td>{data.quant}</td>
+					<td>{data.hardware}</td>
+					<td class="num">{data.tokPerSec ?? ''}</td>
+					<td class="num">{data.ttftMs ?? ''}</td>
+					<td class="num" data-v={data.score ?? ''}>
+						{data.score !== undefined && (
+							<>
+								<span class="bar" style={`width:${Math.round((data.score / best) * 70)}px`} />
+								{data.score}
+							</>
+						)}
+					</td>
+					<td>
+						{data.verdict}
+						{data.draft && <span class="pill warn">draft</span>}
+						{data.supersededBy && <span class="pill">superseded</span>}
+					</td>
+					{full && <td>{fmtDate(data.runDate)}</td>}
+				</tr>
+			))
+		}
+	</tbody>
+</table>

@@ -1,0 +1,24 @@
+---
+import Leaderboard from '../../components/Leaderboard.astro';
+import List from '../../layouts/List.astro';
+import { getBenchmarks, getItems } from '../../lib/content';
+
+const records = await getBenchmarks();
+const items = (await getItems()).filter((item) => item.kind === 'benchmark');
+---
+
+<List
+	title="Benchmarks"
+	intro="Measurement records only: model, quantization, hardware, numbers, method and run date. A published record is never overwritten; a newer run supersedes it."
+	items={items}
+>
+	{
+		records.length > 0 ? (
+			<div class="flush">
+				<Leaderboard records={records} full />
+			</div>
+		) : (
+			<p class="body empty">No benchmark records published yet.</p>
+		)
+	}
+</List>

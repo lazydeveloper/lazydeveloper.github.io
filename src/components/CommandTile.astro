@@ -1,0 +1,38 @@
+---
+// Right-column tile listing the commands an entry promotes: one dark
+// command bar per command, each with a copy button. Renders nothing when
+// the entry has no commands.
+import Panel from './Panel.astro';
+
+interface Command {
+	label?: string;
+	command?: string;
+}
+
+interface Props {
+	commands?: Command[];
+}
+
+const { commands = [] } = Astro.props;
+const shown = commands.filter((entry) => entry.command);
+---
+
+{
+	shown.length > 0 && (
+		<Panel title="Commands">
+			<div class="body">
+				{shown.map((entry) => (
+					<div class="cmd-tile-row">
+						{entry.label && <p class="cmd-tile-label">{entry.label}</p>}
+						<div class="cmd-bar cmd-bar-light">
+							<code>{entry.command}</code>
+							<button type="button" class="cmd-copy cmd-copy-light" data-copy={entry.command}>
+								copy
+							</button>
+						</div>
+					</div>
+				))}
+			</div>
+		</Panel>
+	)
+}

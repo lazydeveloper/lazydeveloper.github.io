@@ -1,0 +1,24 @@
+---
+interface Props {
+	title: string;
+	/** Small right-aligned note in the header bar. */
+	tag?: string;
+	/** Header link, for example to the full list. */
+	href?: string;
+	id?: string;
+}
+
+const { title, tag, href, id } = Astro.props;
+---
+
+<section class="panel" id={id}>
+	<h2>
+		{title}
+		<span class="tag">
+			{tag}
+			{tag && href && ' · '}
+			{href && <a href={href}>all →</a>}
+		</span>
+	</h2>
+	<slot />
+</section>

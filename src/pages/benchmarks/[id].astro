@@ -1,0 +1,78 @@
+---
+import ItemLine from '../../components/ItemLine.astro';
+import Panel from '../../components/Panel.astro';
+import Entry from '../../layouts/Entry.astro';
+import { fmtDate, getBenchmarks, getItems, getJournal, getResearch } from '../../lib/content';
+
+export async function getStaticPaths() {
+	return (await getBenchmarks()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const items = await getItems();
+const item = items.find((other) => other.kind === 'benchmark' && other.id === entry.id)!;
+
+// Research and journal posts that list this record or embed it by ID.
+const citing = [
+	...(await getResearch())
+		.filter((note) => note.data.benchmarks.includes(entry.id) || (note.body ?? '').includes(`id="${entry.id}"`))
+		.map((note) => items.find((other) => other.kind === 'research' && other.id === note.id)!),
+	...(await getJournal())
+		.filter((post) => post.data.benchmarks.includes(entry.id) || (post.body ?? '').includes(`id="${entry.id}"`))
+		.map((post) => items.find((other) => other.kind === 'journal' && other.id === post.id)!),
+];
+const replaces = (await getBenchmarks()).filter((record) => record.data.supersededBy === entry.id);
+---
+
+<Entry item={item} section="Benchmarks" ver={`${data.model} ${data.quant}`} pills={data.supersededBy ? ['superseded'] : []}>
+	{
+		data.supersededBy && (
+			<p>
+				<b>This record has been superseded.</b> See the <a href={`/benchmarks/${data.supersededBy}/`}>newer run</a>.
+			</p>
+		)
+	}
+	<table>
+		<tbody>
+			<tr><th scope="row">Model</th><td>{data.model}</td></tr>
+			<tr><th scope="row">Quantization</th><td>{data.quant}</td></tr>
+			<tr><th scope="row">Hardware</th><td>{data.hardware}</td></tr>
+			<tr><th scope="row">Tokens per second</th><td>{data.tokPerSec ?? '—'}</td></tr>
+			<tr><th scope="row">Time to first token</th><td>{data.ttftMs !== undefined ? `${data.ttftMs} ms` : '—'}</td></tr>
+			<tr><th scope="row">Score</th><td>{data.score ?? '—'}</td></tr>
+			<tr><th scope="row">Verdict</th><td>{data.verdict ?? '—'}</td></tr>
+			<tr><th scope="row">Run date</th><td>{fmtDate(data.runDate)}</td></tr>
+		</tbody>
+	</table>
+	{
+		data.method && (
+			<>
+				<h2>Method</h2>
+				<p>{data.method}</p>
+			</>
+		)
+	}
+	{data.rawResults && <p><a href={data.rawResults}>Raw results →</a></p>}
+	{
+		replaces.length > 0 && (
+			<p class="muted">
+				Replaces:{' '}
+				{replaces.map((record, index) => (
+					<>
+						{index > 0 && ', '}
+						<a href={`/benchmarks/${record.id}/`}>{record.data.title}</a>
+					</>
+				))}
+			</p>
+		)
+	}
+
+	{
+		citing.length > 0 && (
+			<Panel title="Used in research & journal" slot="after">
+				{citing.map((note) => <ItemLine item={note} />)}
+			</Panel>
+		)
+	}
+</Entry>

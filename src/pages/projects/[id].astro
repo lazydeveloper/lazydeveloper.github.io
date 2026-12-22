@@ -1,0 +1,31 @@
+---
+import ItemLine from '../../components/ItemLine.astro';
+import Panel from '../../components/Panel.astro';
+import Entry from '../../layouts/Entry.astro';
+import { fmtDate, getItems, getProjects } from '../../lib/content';
+
+export async function getStaticPaths() {
+	return (await getProjects()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const items = await getItems();
+const item = items.find((other) => other.kind === 'project' && other.id === entry.id)!;
+// Members are computed from each item's own `project` field, oldest first.
+const members = items.filter((other) => other.project === entry.id).reverse();
+---
+
+<Entry item={item} section="Projects" ver={`since ${fmtDate(data.started)}`} pills={[data.status]}>
+	{data.description ? <p>{data.description}</p> : <p class="muted">No description yet.</p>}
+
+	<Panel title="Timeline" tag={`${members.length} items, oldest first`} slot="after">
+		{
+			members.length > 0 ? (
+				members.map((member) => <ItemLine item={member} />)
+			) : (
+				<p class="body empty">Nothing is filed under this project yet.</p>
+			)
+		}
+	</Panel>
+</Entry>

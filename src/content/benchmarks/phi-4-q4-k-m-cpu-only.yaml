@@ -1,0 +1,12 @@
+title: Phi-4 Q4_K_M on CPU only
+model: Phi-4
+quant: Q4_K_M
+hardware: CPU only
+tokPerSec: 9.8
+ttftMs: 890
+score: 69.4
+verdict: slow but works
+method: 'Sample record from the prototype. Fixed prompt set, 3 runs, median reported.'
+runDate: 2026-12-12
+project: quantization-on-a-single-gpu
+draft: true

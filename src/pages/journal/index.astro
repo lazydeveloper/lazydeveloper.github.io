@@ -1,0 +1,174 @@
+---
+// Journal directory page, in the maraca.dev Programs layout: header, left
+// filter sidebar, results bar, and full list rows. No hero band.
+import Base from '../../layouts/Base.astro';
+import JournalListRow from '../../components/JournalListRow.astro';
+import { getJournal } from '../../lib/content';
+import { topicLabel } from '../../lib/topics';
+
+const entries = await getJournal();
+
+const topicCounts = new Map<string, number>();
+for (const entry of entries) {
+	for (const topic of entry.data.topics) topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1);
+}
+const topics = [...topicCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const draftCount = entries.filter((entry) => entry.data.draft).length;
+const intro = 'Narrative: opinions, tutorials and diaries. Entries link to research and benchmarks instead of repeating their data.';
+---
+
+<Base title="Journal" description={intro} hero={false}>
+	<div class="dir-page">
+		<div class="container">
+			<header class="dir-header">
+				<h1 class="dir-title">Journal</h1>
+				<p class="dir-sub">{intro}</p>
+			</header>
+
+			<div class="dir-layout">
+				<aside class="dir-sidebar">
+					<div class="filter-box">
+						<h2 class="filter-title">Entry Type</h2>
+						<div class="filter-links">
+							<button type="button" class="filter-link filter-link-active" data-filter="all">
+								<span>All entries</span>
+								<span class="filter-count">{entries.length}</span>
+							</button>
+							<button type="button" class="filter-link" data-filter="published">
+								<span>Published</span>
+								<span class="filter-count">{entries.length - draftCount}</span>
+							</button>
+							<button type="button" class="filter-link" data-filter="draft">
+								<span>Drafts</span>
+								<span class="filter-count">{draftCount}</span>
+							</button>
+						</div>
+					</div>
+
+					<div class="filter-box">
+						<h2 class="filter-title">Status</h2>
+						<label class="check-row">
+							<input type="checkbox" id="filter-drafts" />
+							<span>Hide drafts</span>
+						</label>
+					</div>
+
+					{
+						topics.length > 0 && (
+							<div class="filter-box">
+								<h2 class="filter-title">Keywords</h2>
+								<div class="kw-inline-list">
+									{topics.map(([key, count]) => (
+										<button type="button" class="kw-pill" data-topic={key}>
+											{topicLabel(key)} ({count})
+										</button>
+									))}
+								</div>
+							</div>
+						)
+					}
+				</aside>
+
+				<div>
+					<div class="results-bar">
+						<span class="results-count" id="results-count">
+							Showing {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
+						</span>
+						<span class="sort-wrap">
+							<label class="sort-label" for="sort-select">Sort by</label>
+							<select class="sort-select" id="sort-select">
+								<option value="newest">Newest first</option>
+								<option value="oldest">Oldest first</option>
+								<option value="title">Title A–Z</option>
+								<option value="shortest">Shortest read</option>
+								<option value="longest">Longest read</option>
+							</select>
+						</span>
+					</div>
+
+					<div class="results-list" id="results-list">
+						{
+							entries.length > 0 ? (
+								entries.map((entry) => (
+									<JournalListRow
+										href={`/journal/${entry.id}/`}
+										title={entry.data.title}
+										date={entry.data.date}
+										excerpt={entry.data.excerpt}
+										topics={entry.data.topics}
+										draft={entry.data.draft}
+										body={entry.body}
+									/>
+								))
+							) : (
+								<p class="pkg-empty">Nothing published here yet.</p>
+							)
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script is:inline>
+		(() => {
+			const list = document.getElementById('results-list');
+			if (!list) return;
+			const rows = [...list.querySelectorAll('.list-row')];
+			const countEl = document.getElementById('results-count');
+			const sortSelect = document.getElementById('sort-select');
+			const hideDrafts = document.getElementById('filter-drafts');
+			let typeFilter = 'all';
+
+			const apply = () => {
+				let visible = 0;
+				for (const row of rows) {
+					const isDraft = row.dataset.draft === '1';
+					const typeOk =
+						typeFilter === 'all' || (typeFilter === 'draft' ? isDraft : !isDraft);
+					const draftOk = !(hideDrafts.checked && isDraft);
+					const show = typeOk && draftOk;
+					row.classList.toggle('hidden', !show);
+					if (show) visible += 1;
+				}
+				countEl.textContent = `Showing ${visible} ${visible === 1 ? 'entry' : 'entries'}`;
+			};
+
+			document.querySelectorAll('[data-filter]').forEach((button) => {
+				button.addEventListener('click', () => {
+					typeFilter = button.dataset.filter;
+					document.querySelectorAll('[data-filter]').forEach((other) =>
+						other.classList.toggle('filter-link-active', other === button),
+					);
+					apply();
+				});
+			});
+			hideDrafts.addEventListener('change', apply);
+
+			sortSelect.addEventListener('change', () => {
+				const value = sortSelect.value;
+				const key = (row) => {
+					switch (value) {
+						case 'oldest':
+							return row.dataset.date;
+						case 'title':
+							return row.dataset.title;
+						case 'shortest':
+						case 'longest':
+							return Number(row.dataset.minutes);
+						default:
+							return row.dataset.date;
+					}
+				};
+				const descending = value === 'newest' || value === 'longest';
+				rows.sort((a, b) => {
+					const x = key(a);
+					const y = key(b);
+					const order = typeof x === 'number' ? x - y : x.localeCompare(y);
+					return descending ? -order : order;
+				});
+				list.append(...rows);
+			});
+		})();
+	</script>
+</Base>

@@ -1,0 +1,45 @@
+---
+// One tool or package: name, version, summary and a copyable install command.
+// Used in lists, and embedded in posts as {% tool-card id="tool-id" /%}.
+import { getEntry } from 'astro:content';
+import { mergeTopics } from '../lib/topics';
+
+interface Props {
+	id: string;
+	/** Wrap in the bordered embed frame (when used inside a post). */
+	framed?: boolean;
+}
+
+const { id, framed = true } = Astro.props;
+const tool = await getEntry('tools', id);
+const topics = tool ? mergeTopics(tool.data.topics, `${tool.data.title} ${tool.data.summary ?? ''} ${tool.body ?? ''}`).join(' ') : '';
+const data = tool && (import.meta.env.DEV || !tool.data.draft) ? tool.data : undefined;
+---
+
+{
+	data ? (
+		<div class={framed ? 'embed' : undefined}>
+			<div class="card" data-item data-topics={topics}>
+				<h3>
+					<a class="mono" href={`/tools/${id}/`}>{data.title}</a>
+					{data.version && <span class="mono muted small"> v{data.version}</span>}
+				</h3>
+				{data.summary && <p>{data.summary}</p>}
+				<div class="meta">
+					{data.draft && <span class="pill warn">draft</span>}
+					<span class="pill">{data.kind}</span>
+					{data.language && <span class="pill">{data.language}</span>}
+					{data.status !== 'active' && <span class="pill warn">{data.status}</span>}
+				</div>
+				{data.install && (
+					<div class="install">
+						<code>{data.install}</code>
+						<button type="button" data-copy={data.install}>copy</button>
+					</div>
+				)}
+			</div>
+		</div>
+	) : (
+		<p class="empty">[Tool “{id}” is not published.]</p>
+	)
+}

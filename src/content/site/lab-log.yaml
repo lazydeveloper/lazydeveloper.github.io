@@ -1,0 +1,8 @@
+entries:
+  - date: 2026-12-12
+    text: Sample entry. Q5_K_M beat Q4_K_M on reasoning, within noise on chat.
+  - date: 2026-12-05
+    text: Sample entry. Flash attention on, throughput up, no quality change.
+  - date: 2026-11-27
+    text: Sample entry. Long context eats VRAM through the KV cache. Budget before promising.
+draft: true

@@ -1,0 +1,42 @@
+---
+// Hero band: the site's introduction. By default it renders the profile
+// (name, role, bio, social links) so every page that does not define its own
+// hero gets the intro. Pass `heading` / `lead` to override the text, and use
+// the default slot for a right-hand card (the home page passes the quickstart).
+import { getSite } from '../lib/content';
+
+interface Props {
+	heading?: string;
+	lead?: string;
+}
+
+const { heading, lead } = Astro.props;
+const { profile } = await getSite();
+const title = heading ?? `${profile.name}, AI researcher and Engineer`;
+const text = lead ?? profile.bio ?? 'Research, benchmarks and tools for running AI locally.';
+const socials = [
+	...(profile.email ? [{ label: 'Email', url: `mailto:${profile.email}` }] : []),
+	...profile.links.filter((link) => link.label && link.url),
+];
+---
+
+<section class="hero-band">
+	<div class="hero-inner">
+		<div>
+			<h1 class="hero-heading">{title}</h1>
+			<p class="hero-lead">{text}</p>
+			{
+				socials.length > 0 && (
+					<div class="hero-socials">
+						{socials.map((link) => (
+							<a class="hero-social" href={link.url}>
+								{link.label} ↗
+							</a>
+						))}
+					</div>
+				)
+			}
+		</div>
+		{Astro.slots.has('default') && <slot />}
+	</div>
+</section>
