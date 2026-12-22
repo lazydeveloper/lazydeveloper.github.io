@@ -1,0 +1,230 @@
+---
+// Page chrome shared by every page: dark topbar with brand, universal search
+// and nav, footer, and the small vanilla script that drives search, topic
+// filtering, table sorting, copy buttons and the clock.
+import '../styles/global.css';
+import HeroBand from '../components/HeroBand.astro';
+import { getSite } from '../lib/content';
+import { TOPICS } from '../lib/topics';
+
+interface Props {
+	title?: string;
+	description?: string;
+	/** Show the default intro hero band. Pages with their own hero pass false. */
+	hero?: boolean;
+}
+
+const { title, description, hero = true } = Astro.props;
+const { profile } = await getSite();
+const tagline = profile.tagline ?? 'AI research, benchmarks and tools';
+const pageTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ${tagline}`;
+const pageDescription = description ?? profile.bio ?? tagline;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+
+const nav = [
+	{ href: '/journal/', label: 'Journal' },
+	{ href: '/research/', label: 'Research' },
+	{ href: '/benchmarks/', label: 'Benchmarks' },
+	{ href: '/projects/', label: 'Projects' },
+	{ href: '/tools/', label: 'Apps' },
+];
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.label]));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={pageDescription} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="application/rss+xml" title={profile.name} href="/rss.xml" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:title" content={title ?? profile.name} />
+		<meta property="og:description" content={pageDescription} />
+		<meta name="twitter:card" content="summary" />
+		<meta name="generator" content={Astro.generator} />
+	</head>
+	<body>
+		<header class="topbar">
+			<div class="topbar-inner">
+				<a class="topbar-brand" href="/">
+					<span class="brand-mark" aria-hidden="true"></span>
+					<span class="brand-text">
+						<span class="brand-word">{profile.name}</span>
+						<span class="clock" id="clock" aria-hidden="true">--:--:--</span>
+					</span>
+				</a>
+				<form class="topbar-search" role="search" onsubmit="return false">
+					<input type="search" id="q" placeholder="Search everything…  ( / )" aria-label="Search" />
+					<button type="submit">Search</button>
+				</form>
+				<nav class="topbar-nav" aria-label="Sections">
+					{nav.map((link) => <a class="topbar-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>)}
+				</nav>
+			</div>
+		</header>
+
+		<div class="disclaimer-bar">
+			<div class="disclaimer-inner">
+				<span class="disclaimer-badge">PERSONAL · RESEARCH PREVIEW</span>
+				<span class="disclaimer-text">
+					<strong>Personal research site</strong> — benchmarks and tools are unaudited experiments, not production advice.
+				</span>
+			</div>
+		</div>
+		<div id="topic-banner" class="hidden" role="status"><div class="topic-banner-inner"></div></div>
+
+		{hero && <HeroBand />}
+
+		<slot name="banner" />
+
+		<main>
+			<slot />
+		</main>
+
+		<footer class="footerbar">
+			<div class="footerbar-inner">
+				<span>
+					<strong>{profile.name}</strong> · {tagline} · © {new Date().getFullYear()}
+				</span>
+				<span>
+					<a href="/rss.xml">RSS</a> · <a href="/sitemap-index.xml">sitemap</a> · <a href="/topics/">topics</a>
+				</span>
+				<span>no trackers · built with Astro</span>
+			</div>
+		</footer>
+
+		<script type="application/json" id="topic-labels" set:html={JSON.stringify(topicLabels)} />
+		<script is:inline>
+			(() => {
+				const $ = (selector, root = document) => root.querySelector(selector);
+				const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+				// Live clock, New York time, 24-hour format.
+				const clock = $('#clock');
+				const tick = () =>
+					(clock.textContent = new Date().toLocaleTimeString('en-GB', {
+						timeZone: 'America/New_York',
+						hour: '2-digit',
+						minute: '2-digit',
+						second: '2-digit',
+						hour12: false,
+					}));
+				tick();
+				setInterval(tick, 1000);
+
+				// Copy buttons on install commands.
+				document.addEventListener('click', (event) => {
+					const button = event.target.closest('[data-copy]');
+					if (!button || !navigator.clipboard) return;
+					navigator.clipboard.writeText(button.dataset.copy).then(() => {
+						button.textContent = '✓ copied';
+						setTimeout(() => (button.textContent = 'copy'), 1200);
+					});
+				});
+
+				// Universal search: filters every [data-item] on the page as you type.
+				// On a page with nothing to filter, Enter runs the search on the home page.
+				const q = $('#q');
+				const items = $$('[data-item]');
+				const applyFilter = () => {
+					const term = q.value.trim().toLowerCase();
+					for (const item of items) {
+						const text = (item.dataset.search || '') + ' ' + item.textContent.toLowerCase();
+						item.classList.toggle('hidden', term !== '' && !text.includes(term));
+					}
+				};
+				q.addEventListener('input', applyFilter);
+				q.addEventListener('keydown', (event) => {
+					if (event.key === 'Enter' && items.length === 0 && q.value.trim()) {
+						location.href = '/?q=' + encodeURIComponent(q.value.trim());
+					}
+				});
+				const initial = new URLSearchParams(location.search).get('q');
+				if (initial) {
+					q.value = initial;
+					applyFilter();
+				}
+
+				// Topic filter: clicking a topic chip or an auto-tag highlights the
+				// items that share the topic and dims the rest. Nothing navigates.
+				const labels = JSON.parse($('#topic-labels').textContent);
+				const banner = $('#topic-banner');
+				const bannerInner = $('.topic-banner-inner', banner);
+				let active = null;
+				const setTopic = (key) => {
+					active = key === active ? null : key;
+					for (const chip of $$('button[data-topic]')) chip.setAttribute('aria-pressed', String(chip.dataset.topic === active));
+					let count = 0;
+					for (const item of items) {
+						const hit = active !== null && (item.dataset.topics || '').split(' ').includes(active);
+						item.classList.toggle('hit', hit);
+						item.classList.toggle('dim', active !== null && !hit);
+						if (hit) count += 1;
+					}
+					banner.classList.toggle('hidden', active === null);
+					bannerInner.replaceChildren();
+					if (active === null) return;
+					const strong = document.createElement('b');
+					strong.textContent = labels[active] || active;
+					const link = document.createElement('a');
+					link.href = '/topics/' + active + '/';
+					link.textContent = 'everything on this topic →';
+					const clear = document.createElement('button');
+					clear.type = 'button';
+					clear.textContent = 'clear ✕';
+					clear.addEventListener('click', () => setTopic(active));
+					bannerInner.append('Topic: ', strong, ` — ${count} related item${count === 1 ? '' : 's'} highlighted on this page. `, link, ' ', clear);
+				};
+				document.addEventListener('click', (event) => {
+					const source = event.target.closest('[data-topic]');
+					if (source) setTopic(source.dataset.topic);
+				});
+
+				document.addEventListener('keydown', (event) => {
+					const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+					if (event.key === '/' && !typing) {
+						event.preventDefault();
+						q.focus();
+					}
+					if (event.key === 'Escape' && active !== null) setTopic(active);
+				});
+
+				// Sortable tables: <table data-sortable> with <th data-sort="num|text"><button>.
+				for (const table of $$('table[data-sortable]')) {
+					const body = table.tBodies[0];
+					$$('th[data-sort]', table).forEach((th) => {
+						const index = th.cellIndex;
+						$('button', th).addEventListener('click', () => {
+							const descending = th.getAttribute('aria-sort') === 'ascending';
+							$$('th[aria-sort]', table).forEach((other) => other.removeAttribute('aria-sort'));
+							th.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+							const value = (row) => row.cells[index].dataset.v ?? row.cells[index].textContent.trim();
+							const rows = [...body.rows].sort((a, b) => {
+								if (th.dataset.sort === 'num') {
+									// Empty cells always sort last.
+									const x = parseFloat(value(a));
+									const y = parseFloat(value(b));
+									if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);
+									return descending ? y - x : x - y;
+								}
+								const order = value(a).localeCompare(value(b), undefined, { numeric: true, sensitivity: 'base' });
+								return descending ? -order : order;
+							});
+							body.append(...rows);
+						});
+					});
+				}
+			})();
+		</script>
+	</body>
+</html>

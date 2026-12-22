@@ -1,3 +1,16 @@
-/config.yaml
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment
+.env
+.env.*
+
+# OS
 **/.DS_Store
-public/

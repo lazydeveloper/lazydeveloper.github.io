@@ -1,0 +1,32 @@
+---
+// Topic tiles for the home page: one tile per topic with content, showing
+// the topic name and how many items it covers. Clicking a tile filters the
+// page (same behaviour as the topic chips elsewhere).
+import { countTopics, type Item } from '../lib/content';
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	items: Item[];
+	limit?: number;
+}
+
+const { items, limit = 8 } = Astro.props;
+const topics = countTopics(items).slice(0, limit);
+---
+
+{
+	topics.length === 0 ? (
+		<p class="empty">Topics appear here once there is content.</p>
+	) : (
+		<div class="topics-grid">
+			{topics.map((topic) => (
+				<button type="button" class="topic-tile" data-topic={topic.key} aria-pressed="false">
+					<span class="topic-name">#{topicLabel(topic.key)}</span>
+					<span class="topic-desc">
+						{topic.count} {topic.count === 1 ? 'item' : 'items'} · {topic.kinds.join(' · ')}
+					</span>
+				</button>
+			))}
+		</div>
+	)
+}

@@ -1,0 +1,12 @@
+title: Llama-3.1-8B Q4_K_M on RTX 4070
+model: Llama-3.1-8B
+quant: Q4_K_M
+hardware: RTX 4070
+tokPerSec: 41.2
+ttftMs: 231
+score: 76.8
+verdict: solid all-rounder
+method: 'Sample record from the prototype. Fixed prompt set, 3 runs, median reported.'
+runDate: 2026-12-12
+project: quantization-on-a-single-gpu
+draft: true

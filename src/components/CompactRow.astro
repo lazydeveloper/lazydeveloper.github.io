@@ -1,0 +1,56 @@
+---
+// One row in a home directory panel: name + pills on the left, a one-line
+// description under it, and a right-aligned stat. The whole row is a link.
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	href: string;
+	name: string;
+	/** Small mono text after the name, for example a version or date. */
+	ver?: string;
+	desc?: string;
+	/** Right-aligned primary stat, for example "68.4 tok/s". */
+	stat?: string;
+	/** Right-aligned secondary stat, for example "score 82.1". */
+	sub?: string;
+	/** Kind pill: lib, bin or root. */
+	kind?: 'lib' | 'bin' | 'root';
+	/** Extra pills, for example "draft" or "superseded". */
+	pills?: { label: string; class?: string }[];
+	/** Topic keys, used by the search and topic-filter scripts. */
+	topics?: string[];
+}
+
+const { href, name, ver, desc, stat, sub, kind, pills = [], topics = [] } = Astro.props;
+const search = topics.map(topicLabel).join(' ').toLowerCase();
+---
+
+<a
+	class="compact-row"
+	data-item
+	data-topics={topics.join(' ')}
+	data-search={search}
+	href={href}
+>
+	<span class="compact-row-main">
+		<span class="compact-row-top">
+			<span class="pkg-name">{name}</span>
+			{ver && <span class="pkg-ver">{ver}</span>}
+			{kind && <span class={`kind-pill kind-${kind}`}>{kind}</span>}
+			{
+				pills.map((pill) => (
+					<span class={`proof-inline ${pill.class ?? ''}`}>{pill.label}</span>
+				))
+			}
+		</span>
+		{desc && <span class="compact-row-desc">{desc}</span>}
+	</span>
+	{
+		(stat || sub) && (
+			<span class="compact-row-right">
+				{stat && <span class="row-stat-primary">{stat}</span>}
+				{sub && <span class="row-stat-sub">{sub}</span>}
+			</span>
+		)
+	}
+</a>

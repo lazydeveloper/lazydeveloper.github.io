@@ -1,0 +1,32 @@
+---
+title: Quantization is a trade, not a free lunch
+question: How much quality does Q4_K_M give up against Q5_K_M on an 8B model, and on which tasks?
+status: draft
+date: 2026-12-12
+topics: []
+project: quantization-on-a-single-gpu
+benchmarks:
+  - qwen3-8b-q5-k-m-rtx-4090
+  - qwen3-8b-q4-k-m-rtx-4090
+---
+Sample research note from the prototype. The text and numbers are placeholders: replace or delete this entry.
+
+## Method
+
+Twelve tasks, the same prompts and seeds, median of 3 runs on one GPU through llama.cpp.
+
+## Results
+
+The two records below are embedded by ID. Editing a record updates this page.
+
+{% benchmark-table id="qwen3-8b-q5-k-m-rtx-4090" /%}
+
+{% benchmark-table id="qwen3-8b-q4-k-m-rtx-4090" /%}
+
+## Findings
+
+Q4_K_M is faster and smaller. In this sample, quantization cost quality on reasoning-heavy tasks while chat stayed within noise, and Q5_K_M recovered most of the loss for about 1 GB of extra VRAM.
+
+The harness used for the runs:
+
+{% tool-card id="localbench" /%}

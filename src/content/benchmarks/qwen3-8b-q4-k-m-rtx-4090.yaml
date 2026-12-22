@@ -1,0 +1,12 @@
+title: Qwen3-8B Q4_K_M on RTX 4090
+model: Qwen3-8B
+quant: Q4_K_M
+hardware: RTX 4090
+tokPerSec: 74.9
+ttftMs: 118
+score: 79.6
+verdict: fast, slightly weaker
+method: 'Sample record from the prototype. Fixed prompt set, 3 runs, median reported.'
+runDate: 2026-12-12
+project: quantization-on-a-single-gpu
+draft: true

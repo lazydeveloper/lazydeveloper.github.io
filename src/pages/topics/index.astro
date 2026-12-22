@@ -1,0 +1,41 @@
+---
+import Panel from '../../components/Panel.astro';
+import Base from '../../layouts/Base.astro';
+import { countTopics, getItems } from '../../lib/content';
+import { topicLabel } from '../../lib/topics';
+
+const topics = countTopics(await getItems());
+---
+
+<Base title="Topics" description="Every topic on the site, detected automatically from the content.">
+	<div class="layout layout-page" style="grid-template-columns:minmax(0,1fr)">
+		<Panel title="Topics" tag="auto-generated from the content">
+			{
+				topics.length > 0 ? (
+					<div class="flush">
+						<table data-sortable>
+							<thead>
+								<tr>
+									<th data-sort="text"><button type="button">Topic</button></th>
+									<th class="num" data-sort="num" aria-sort="descending"><button type="button">Items</button></th>
+									<th>Found in</th>
+								</tr>
+							</thead>
+							<tbody>
+								{topics.map((topic) => (
+									<tr data-item>
+										<td><a href={`/topics/${topic.key}/`}>{topicLabel(topic.key)}</a></td>
+										<td class="num">{topic.count}</td>
+										<td>{topic.kinds.join(' · ')}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				) : (
+					<p class="body empty">Topics appear here once there is content.</p>
+				)
+			}
+		</Panel>
+	</div>
+</Base>

@@ -1,0 +1,8 @@
+---
+import List from '../../layouts/List.astro';
+import { getItems } from '../../lib/content';
+
+const items = (await getItems()).filter((item) => item.kind === 'project');
+---
+
+<List title="Projects" intro="Umbrellas: a goal, a status, and a timeline of the research, benchmarks, tools and posts filed under it." items={items} />

@@ -1,0 +1,9 @@
+items:
+  - label: primary
+    value: RTX 4090 · 24 GB
+  - label: laptop
+    value: Apple M-series · 32 GB
+  - label: cpu
+    value: 16-core · 64 GB RAM
+note: Sample values from the prototype. Replace with your machines, then untick "Hide on the live site".
+draft: true

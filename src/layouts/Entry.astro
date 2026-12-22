@@ -1,0 +1,85 @@
+---
+// Detail page for one item: a maraca.dev-style banner (breadcrumb, title,
+// version/labels, description) above a two-column body — article on the
+// left; commands tile, topics and related items on the right. The default
+// slot is the body and `after` is anything that follows the body. The hero
+// band is suppressed: the banner replaces it.
+import CommandTile from '../components/CommandTile.astro';
+import ItemLine from '../components/ItemLine.astro';
+import Panel from '../components/Panel.astro';
+import TopicChips from '../components/TopicChips.astro';
+import { fmtDate, getItems, KIND_PATH, related, type Item } from '../lib/content';
+import Base from './Base.astro';
+
+interface Props {
+	item: Item;
+	/** Label for the section link in the breadcrumb, for example "Research". */
+	section: string;
+	/** Gold mono text beside the title, for example a version or model quant. */
+	ver?: string;
+	/** Muted byline under the title row, for example "Published 2026-12-18 · 4 min read". */
+	byline?: string;
+	/** Extra pills next to the kind and date. */
+	pills?: string[];
+	/** Install/run commands for the Commands tile; hidden when empty. */
+	commands?: { label?: string; command?: string }[];
+}
+
+const { item, section, ver, byline, pills = [], commands = [] } = Astro.props;
+const connected = related(item, await getItems());
+---
+
+<Base title={item.title} description={item.summary || undefined} hero={false}>
+	<div class="pkg-banner" slot="banner">
+		<div class="pkg-banner-inner">
+			<div class="pkg-banner-left">
+				<p class="breadcrumb">
+					<a href="/">Shiva</a> / <a href={`/${KIND_PATH[item.kind]}/`}>{section}</a> / {item.id}
+				</p>
+				<div class="pkg-banner-title-row">
+					<h1 class="pkg-banner-name">{item.title}</h1>
+					{ver && <span class="pkg-banner-ver">{ver}</span>}
+					<span class="banner-proof-badge">{item.kind}</span>
+					{item.draft && <span class="banner-proof-badge banner-proof-warn">draft</span>}
+					{pills.map((pill) => <span class="banner-proof-badge">{pill}</span>)}
+				</div>
+				{byline && <p class="pkg-banner-byline">{byline}</p>}
+				{item.summary && <p class="pkg-banner-desc">{item.summary}</p>}
+			</div>
+		</div>
+	</div>
+
+	<div class="layout layout-page">
+		<div class="col">
+			<article class="panel">
+				<div class="prose">
+					<slot />
+				</div>
+			</article>
+			<slot name="after" />
+		</div>
+
+		<aside class="col">
+			<CommandTile commands={commands} />
+			{
+				item.topics.length > 0 && (
+					<Panel title="Topics" tag="auto-tagged">
+						<div class="body">
+							<TopicChips topics={item.topics} />
+							<p class="small muted" style="margin-top:4px">Click a topic to highlight related items below.</p>
+						</div>
+					</Panel>
+				)
+			}
+			<Panel title="Related" tag="shared topics or project">
+				{
+					connected.length > 0 ? (
+						connected.map((other) => <ItemLine item={other} />)
+					) : (
+						<p class="body empty">Nothing else shares a topic or project with this yet.</p>
+					)
+				}
+			</Panel>
+		</aside>
+	</div>
+</Base>

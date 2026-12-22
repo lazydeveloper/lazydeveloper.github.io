@@ -1,0 +1,14 @@
+---
+import Panel from '../components/Panel.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+	<div class="layout layout-page" style="grid-template-columns:minmax(0,1fr)">
+		<Panel title="404" tag="page not found">
+			<p class="body">
+				There is nothing at this address. Go to the <a href="/">home page</a>, or type in the filter box and press Enter to search.
+			</p>
+		</Panel>
+	</div>
+</Base>

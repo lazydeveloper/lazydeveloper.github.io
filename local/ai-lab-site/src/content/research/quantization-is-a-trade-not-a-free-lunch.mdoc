@@ -1,0 +1,27 @@
+---
+title: Quantization is a trade, not a free lunch
+question: Where does quality actually fall off between Q4_K_M and Q5_K_M on 8B models?
+status: published
+topics:
+  - quantization
+  - gguf
+  - qwen
+  - vram
+  - eval
+project: local-model-benchmarks
+benchmarks:
+  - qwen3-8b-q5-k-m-rtx-4090
+  - qwen3-8b-q4-k-m-rtx-4090
+---
+
+Q4_K_M is faster and smaller, but on this run it cost real quality on reasoning-heavy tasks while chat stayed within noise. The gap was not uniform: instruction-following degraded first, then multi-step reasoning.
+
+Method: 12 tasks, same prompts and seeds, median of 3 runs on an RTX 4090 via llama.cpp. Q5_K_M recovered most of the loss for about 1 GB extra VRAM — on a 24 GB card that trade is usually worth it.
+
+## Results
+
+<BenchmarkTable id="qwen3-8b-q5-k-m-rtx-4090" />
+
+<BenchmarkTable id="qwen3-8b-q4-k-m-rtx-4090" />
+
+Rule of thumb from the data: default to Q5_K_M for reasoning, Q4_K_M only when VRAM or latency is the hard constraint.

@@ -1,0 +1,168 @@
+---
+// Home page. Everything here is computed from the collections and the
+// home-page singletons; nothing on this page is edited directly.
+// Layout follows the maraca.dev registry home: hero band, stats ribbon,
+// two-column directory, topic tiles.
+import HeroBand from '../components/HeroBand.astro';
+import JournalRow from '../components/JournalRow.astro';
+import Leaderboard from '../components/Leaderboard.astro';
+import ResearchCard from '../components/ResearchCard.astro';
+import TopicTiles from '../components/TopicTiles.astro';
+import Base from '../layouts/Base.astro';
+import {
+	current,
+	fmtDate,
+	getBenchmarks,
+	getItems,
+	getJournal,
+	getProjects,
+	getResearch,
+	getTools,
+} from '../lib/content';
+import { detectTopics } from '../lib/topics';
+
+const [items, journal, research, allBenchmarks, tools, projects] = await Promise.all([
+	getItems(),
+	getJournal(),
+	getResearch(),
+	getBenchmarks(),
+	getTools(),
+	getProjects(),
+]);
+
+const benchmarks = current(allBenchmarks);
+const activeProjects = projects.filter((project) => project.data.status === 'active');
+const projectTitleOf = (id?: string) => projects.find((project) => project.id === id)?.data.title;
+const recordsOf = (entry: (typeof research)[number]) =>
+	allBenchmarks.filter((record) => entry.data.benchmarks.includes(record.id));
+const latestRun = [...allBenchmarks].sort((a, b) => b.data.runDate.valueOf() - a.data.runDate.valueOf())[0];
+const topicsOf = (text: string) => detectTopics(text);
+
+const heroTool = tools.find((tool) => tool.data.install) ?? tools[0];
+const quickstart = [
+	'# Install the benchmark harness',
+	heroTool?.data.install ?? 'pip install localbench',
+	'',
+	'# Run a benchmark and record it',
+	'localbench run --model Qwen3-8B --quant Q5_K_M',
+	'',
+	'# Compare against the leaderboard',
+	'localbench compare --hardware "RTX 4090"',
+].join('\n');
+---
+
+<Base hero={false}>
+	<!-- Hero band: intro on the left, quickstart card on the right. -->
+	<HeroBand>
+		<div class="hero-quickstart-card">
+			<div class="hero-qs-head">
+				<span class="hero-qs-title">Quickstart</span>
+				<a class="hero-qs-link" href="/tools/">Full guide →</a>
+			</div>
+			<pre class="hero-qs-code">{quickstart}</pre>
+			<div class="hero-qs-foot">
+				{latestRun ? `Latest run: ${latestRun.data.model} ${latestRun.data.quant} on ${latestRun.data.hardware} · ${fmtDate(latestRun.data.runDate)}` : 'No benchmark runs recorded yet.'}
+			</div>
+		</div>
+	</HeroBand>
+
+	<!-- Stats ribbon: counts link into their sections. -->
+	<div class="stats-ribbon">
+		<div class="stats-ribbon-inner">
+			<a class="ribbon-item" href="/journal/"><strong>{journal.length}</strong> journal entries</a>
+			<span class="ribbon-dot">·</span>
+			<a class="ribbon-item" href="/research/"><strong>{research.length}</strong> research notes</a>
+			<span class="ribbon-dot">·</span>
+			<a class="ribbon-item" href="/benchmarks/"><strong>{allBenchmarks.length}</strong> benchmark records</a>
+			<span class="ribbon-dot">·</span>
+			<a class="ribbon-item" href="/tools/"><strong>{tools.length}</strong> tools &amp; packages</a>
+			<span class="ribbon-dot">·</span>
+			<a class="ribbon-item" href="/projects/"><strong>{activeProjects.length}</strong> active projects</a>
+		</div>
+	</div>
+
+	<div class="home-body">
+		<div class="container">
+			<!-- Full sortable leaderboard, at the top of the home page. -->
+			<section id="bench">
+				<div class="dir-panel-head">
+					<h2 class="dir-panel-title">Benchmark leaderboard</h2>
+					<a class="dir-panel-more" href="/benchmarks/">View all records →</a>
+				</div>
+				<p class="small muted" style="margin: -4px 0 10px">Click a column header to sort.</p>
+				{
+					benchmarks.length > 0 ? (
+						<div class="pkg-list">
+							<div class="table-scroll">
+								<Leaderboard records={benchmarks} full />
+							</div>
+						</div>
+					) : (
+						<p class="pkg-empty">No benchmark records published yet.</p>
+					)
+				}
+			</section>
+
+			<!-- Journal: latest entries first, in the maraca.dev compact-row style. -->
+			<section style="margin-top:26px">
+				<div class="dir-panel-head">
+					<h2 class="dir-panel-title">Journal</h2>
+					<a class="dir-panel-more" href="/journal/">View all entries →</a>
+				</div>
+				<div class="pkg-list">
+					{
+						journal.length > 0 ? (
+							journal.slice(0, 6).map((entry) => (
+								<JournalRow
+									href={`/journal/${entry.id}/`}
+									title={entry.data.title}
+									date={entry.data.date}
+									excerpt={entry.data.excerpt}
+									topics={topicsOf(`${entry.data.title} ${entry.data.excerpt ?? ''} ${entry.body}`)}
+									draft={entry.data.draft}
+									body={entry.body}
+								/>
+							))
+						) : (
+							<p class="pkg-empty">No journal entries published yet.</p>
+						)
+					}
+				</div>
+			</section>
+
+			<!-- Research: cards showing the key parameters of each note. -->
+			<section style="margin-top:26px">
+				<div class="dir-panel-head">
+					<h2 class="dir-panel-title">Research</h2>
+					<a class="dir-panel-more" href="/research/">View all notes →</a>
+				</div>
+				{
+					research.length > 0 ? (
+						<div class="research-grid">
+							{research.slice(0, 4).map((entry) => (
+								<ResearchCard
+									entry={entry}
+									records={recordsOf(entry)}
+									projectTitle={projectTitleOf(entry.data.project)}
+									topics={topicsOf(`${entry.data.title} ${entry.data.question ?? ''}`)}
+								/>
+							))}
+						</div>
+					) : (
+						<p class="pkg-empty">No research published yet.</p>
+					)
+				}
+			</section>
+
+			<!-- Topic tiles. -->
+			<section class="topics-section">
+				<div class="dir-panel-head">
+					<h2 class="dir-panel-title">Browse by topic</h2>
+					<a class="dir-panel-more" href="/topics/">All topics →</a>
+				</div>
+				<TopicTiles items={items} />
+			</section>
+
+		</div>
+	</div>
+</Base>

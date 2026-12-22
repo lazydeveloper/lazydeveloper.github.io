@@ -1,0 +1,22 @@
+---
+title: Small models, real tool use
+question: Can 7–8B local models call tools reliably, and what prompt fixes work?
+status: published
+topics:
+  - agents
+  - eval
+  - local
+project: local-rag-eval
+benchmarks:
+  - phi-4-q4-k-m-cpu
+---
+
+Small local models can call tools reliably — but only after the prompt stops asking for free-form JSON and starts constraining the format. Schema-first prompts fixed most failures in this test.
+
+Function-calling reliability rose with model size, but the prompt fixes closed much of the gap between 7–8B models and larger ones. The remaining failures were mostly missing arguments, not hallucinated tools.
+
+## Results
+
+<BenchmarkTable id="phi-4-q4-k-m-cpu" />
+
+Practical takeaway: validate every tool call against a schema before executing it, and retry once with the error in context.

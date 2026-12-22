@@ -1,0 +1,22 @@
+---
+// A compact card for a post or research note.
+import { fmtDate, type Item } from '../lib/content';
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	item: Item;
+}
+
+const { item } = Astro.props;
+const search = item.topics.map(topicLabel).join(' ').toLowerCase();
+---
+
+<article class="card" data-item data-topics={item.topics.join(' ')} data-search={search}>
+	<h3><a href={item.url}>{item.title}</a></h3>
+	{item.summary && <p>{item.summary}</p>}
+	<div class="meta">
+		{item.draft && <span class="pill warn">draft</span>}
+		<span class="pill">{item.kind}</span>
+		<span class="pill">{fmtDate(item.date)}</span>
+	</div>
+</article>

@@ -1,0 +1,24 @@
+---
+// One row in a mixed list: date, kind, title and summary.
+import { fmtDate, type Item } from '../lib/content';
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	item: Item;
+}
+
+const { item } = Astro.props;
+const search = item.topics.map(topicLabel).join(' ').toLowerCase();
+---
+
+<div class="line" data-item data-topics={item.topics.join(' ')} data-search={search}>
+	<time class="date" datetime={item.date.toISOString()}>{fmtDate(item.date)}</time>
+	<span>
+		<span class="pill">{item.kind}</span>
+	</span>
+	<span>
+		<a class="title" href={item.url}>{item.title}</a>
+		{item.draft && <span class="pill warn">draft</span>}
+		{item.summary && <span class="sum"> — {item.summary}</span>}
+	</span>
+</div>

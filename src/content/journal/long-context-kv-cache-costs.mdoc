@@ -1,0 +1,12 @@
+﻿---
+title: Long context and the real cost of a KV cache
+date: 2026-11-12
+draft: true
+excerpt: "Dummy entry. Context length is not free: the KV cache grows with every token and eats the VRAM you budgeted for weights."
+topics: []
+---
+Dummy entry for layout testing. Replace or delete before publishing.
+
+A long context window is not free. The KV cache grows with every token and eats the VRAM you budgeted for the model weights, so a Q8 model at 32k context can need more memory than a Q4 model at 128k.
+
+Budget VRAM for weights and cache together, or the run will not fit.

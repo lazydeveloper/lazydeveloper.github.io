@@ -1,0 +1,6 @@
+title: Quantization on a single GPU
+goal: Sample project from the prototype. Find the quantization level worth defaulting to on one 24 GB card.
+status: active
+started: 2026-10-01
+description: Sample project. Research, benchmarks, tools and posts join a project by picking it in their own Project field; this page lists them as a timeline.
+draft: true

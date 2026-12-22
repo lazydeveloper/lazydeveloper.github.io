@@ -1,0 +1,10 @@
+model: Llama-3.1-8B
+quant: Q4_K_M
+hardware: RTX 4070
+tokPerSec: 41.2
+ttftMs: 231
+score: 76.8
+method: Fixed prompt set, 3 runs, median reported. llama.cpp, flash attention on.
+runDate: 2026-11-28
+rawResults: https://github.com/yourhandle/localbench
+superseded: false

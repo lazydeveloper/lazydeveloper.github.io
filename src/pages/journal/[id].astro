@@ -1,0 +1,34 @@
+---
+import { render } from 'astro:content';
+import Leaderboard from '../../components/Leaderboard.astro';
+import Panel from '../../components/Panel.astro';
+import PerformanceSummary from '../../components/PerformanceSummary.astro';
+import Entry from '../../layouts/Entry.astro';
+import { getBenchmarks, getItems, getJournal } from '../../lib/content';
+
+export async function getStaticPaths() {
+	return (await getJournal()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const item = (await getItems()).find((other) => other.kind === 'journal' && other.id === entry.id)!;
+const { Content } = await render(entry);
+const minutes = Math.max(1, Math.round((entry.body ?? '').split(/\s+/).filter(Boolean).length / 200));
+const byline = `Published ${entry.data.date.toISOString().slice(0, 10)} · ${minutes} min read`;
+// Only records that are visible in this build.
+const records = (await getBenchmarks()).filter((record) => entry.data.benchmarks.includes(record.id));
+---
+
+<Entry item={item} section="Journal" byline={byline} commands={entry.data.commands}>
+	<Content />
+	<PerformanceSummary records={records} />
+	{
+		records.length > 0 && (
+			<Panel title="Benchmark records" tag="the numbers behind this post" slot="after" id="benchmark-records">
+				<div class="flush">
+					<Leaderboard records={records} full />
+				</div>
+			</Panel>
+		)
+	}
+</Entry>

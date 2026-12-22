@@ -1,0 +1,60 @@
+---
+// Embeds one benchmark record by ID. Used in posts as
+//   {% benchmark-table id="record-id" /%}
+// The record is read at build time, so editing it updates every embed.
+import { getEntry } from 'astro:content';
+import { fmtDate } from '../lib/content';
+
+interface Props {
+	id: string;
+}
+
+const { id } = Astro.props;
+const record = await getEntry('benchmarks', id);
+// A draft record must not leak into a published post.
+const data = record && (import.meta.env.DEV || !record.data.draft) ? record.data : undefined;
+---
+
+{
+	data ? (
+		<div class="embed">
+			<div class="embed-cap">
+				<span>
+					benchmark · run {fmtDate(data.runDate)}
+					{data.supersededBy && (
+						<>
+							{' '}· <a href={`/benchmarks/${data.supersededBy}/`}>superseded by a newer run</a>
+						</>
+					)}
+				</span>
+				<a href={`/benchmarks/${id}/`}>full record →</a>
+			</div>
+			<table>
+				<thead>
+					<tr>
+						<th>Model</th>
+						<th>Quant</th>
+						<th>Hardware</th>
+						<th class="num">tok/s</th>
+						<th class="num">TTFT ms</th>
+						<th class="num">Score</th>
+						<th>Verdict</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>{data.model}</td>
+						<td>{data.quant}</td>
+						<td>{data.hardware}</td>
+						<td class="num">{data.tokPerSec}</td>
+						<td class="num">{data.ttftMs}</td>
+						<td class="num">{data.score}</td>
+						<td>{data.verdict}</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	) : (
+		<p class="empty">[Benchmark record “{id}” is not published.]</p>
+	)
+}

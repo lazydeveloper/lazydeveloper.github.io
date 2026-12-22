@@ -1,0 +1,14 @@
+---
+import List from '../../layouts/List.astro';
+import { countTopics, getItems } from '../../lib/content';
+import { topicLabel } from '../../lib/topics';
+
+export async function getStaticPaths() {
+	return countTopics(await getItems()).map((topic) => ({ params: { key: topic.key } }));
+}
+
+const { key } = Astro.params;
+const items = (await getItems()).filter((item) => item.topics.includes(key));
+---
+
+<List title={`Topic: ${topicLabel(key)}`} intro="Everything connected to this topic, newest first." items={items} />

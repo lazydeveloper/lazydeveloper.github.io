@@ -1,0 +1,59 @@
+---
+// One research note as a home-page card: title, status and date, the
+// research question, linked benchmark records (best score / tok/s),
+// project, and topic pills. The whole card is one link.
+import type { CollectionEntry } from 'astro:content';
+import { fmtDate } from '../lib/content';
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	entry: CollectionEntry<'research'>;
+	/** Linked benchmark records visible in this build. */
+	records: CollectionEntry<'benchmarks'>[];
+	/** Title of the project this note is filed under, if any. */
+	projectTitle?: string;
+	topics?: string[];
+}
+
+const { entry, records, projectTitle, topics = [] } = Astro.props;
+const { title, question, status, date } = entry.data;
+const best = records.toSorted((a, b) => (b.data.score ?? 0) - (a.data.score ?? 0))[0];
+const search = topics.map(topicLabel).join(' ').toLowerCase();
+---
+
+<article class="research-card" data-item data-topics={topics.join(' ')} data-search={search}>
+	<div class="research-card-top">
+		<a class="research-card-title" href={`/research/${entry.id}/`}>{title}</a>
+		<span class={`research-card-status status-${status}`}>{status}</span>
+	</div>
+	{question && <p class="research-card-question">{question}</p>}
+	<div class="research-card-meta">
+		<span>{fmtDate(date)}</span>
+		{
+			records.length > 0 && (
+				<span>
+					{records.length} benchmark record{records.length === 1 ? '' : 's'}
+					{best && (
+						<>
+							{' · best score '}
+							<strong>{best.data.score}</strong>
+							{best.data.tokPerSec !== undefined && <> · {best.data.tokPerSec} tok/s</>}
+						</>
+					)}
+				</span>
+			)
+		}
+		{projectTitle && <span>project: {projectTitle}</span>}
+	</div>
+	{
+		topics.length > 0 && (
+			<div class="kw-inline-list">
+				{topics.map((topic) => (
+					<button type="button" class="kw-pill" data-topic={topic}>
+						{topicLabel(topic)}
+					</button>
+				))}
+			</div>
+		)
+	}
+</article>

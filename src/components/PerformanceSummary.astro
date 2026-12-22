@@ -1,0 +1,39 @@
+---
+// Headline numbers from the linked benchmark records, shown right after the
+// post body. The full table follows below; this card is the teaser, like
+// maraca.dev's Performance card above its Benchmarks tab. Renders nothing
+// when there are no records.
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	records: CollectionEntry<'benchmarks'>[];
+}
+
+const { records } = Astro.props;
+const best = records.toSorted((a, b) => (b.data.score ?? 0) - (a.data.score ?? 0))[0];
+---
+
+{
+	best && (
+		<div class="perf-summary">
+			<div class="perf-summary-head">
+				<span class="perf-summary-title">⚡ Performance</span>
+				<span class="perf-summary-hardware">{best.data.hardware}</span>
+			</div>
+			<p class="perf-summary-line">
+				<strong>
+					<a href={`/benchmarks/${best.id}/`}>
+						{best.data.model} {best.data.quant}
+					</a>
+				</strong>
+				: {best.data.tokPerSec} tok/s · TTFT {best.data.ttftMs} ms · score {best.data.score}
+				{best.data.verdict && <> · {best.data.verdict}</>}
+			</p>
+			<p class="perf-summary-more">
+				<a href="#benchmark-records">
+					{records.length === 1 ? 'Benchmark record' : `All ${records.length} benchmark records`} ↓
+				</a>
+			</p>
+		</div>
+	)
+}
