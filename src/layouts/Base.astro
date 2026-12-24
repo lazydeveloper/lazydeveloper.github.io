@@ -21,9 +21,11 @@ interface Props {
 	description?: string;
 	/** Show the default intro hero band. Pages with their own hero pass false. */
 	hero?: boolean;
+	/** Structured data (JSON-LD) for search engines, for example Article. */
+	jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, hero = true } = Astro.props;
+const { title, description, hero = true, jsonLd } = Astro.props;
 const { profile } = await getSite();
 const tagline = profile.tagline ?? 'AI research, benchmarks and tools';
 const pageTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ${tagline}`;
@@ -61,6 +63,7 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 		<meta property="og:description" content={pageDescription} />
 		<meta name="twitter:card" content="summary" />
 		<meta name="generator" content={Astro.generator} />
+		{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 	</head>
 	<body>
 		<header class="topbar">
@@ -138,6 +141,21 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 					button.innerHTML =
 						'<svg class="cmd-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>';
 					pre.append(button);
+				});
+
+				// Relative dates: the server renders the absolute date
+				// (SEO / no-JS); swap in "3 days ago" from the visitor's
+				// clock for the last 30 days, keeping the absolute date
+				// as a hover tooltip. Older dates stay absolute.
+				$$('.relative-date').forEach((el) => {
+					const when = new Date(el.getAttribute('datetime'));
+					if (Number.isNaN(when.getTime())) return;
+					const days = Math.floor((Date.now() - when.getTime()) / 86400000);
+					if (days < 0 || days > 29) return;
+					const unit = days === 0 ? 'day' : days < 7 ? 'day' : days < 30 ? 'week' : 'month';
+					const value = unit === 'day' ? days : Math.floor(days / (unit === 'week' ? 7 : 30));
+					el.textContent = new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-value, unit);
+					el.title = el.dataset.absolute || el.getAttribute('datetime');
 				});
 
 				// Like / Love: toggle buttons, one reaction per browser

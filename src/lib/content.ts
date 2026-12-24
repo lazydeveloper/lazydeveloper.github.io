@@ -9,6 +9,9 @@ const DEV = import.meta.env.DEV;
 
 export const fmtDate = (date: Date) => date.toISOString().slice(0, 10);
 export const shortDate = (date: Date) => date.toISOString().slice(5, 10);
+/** Human-readable absolute date, for example "23 Dec 2026". */
+export const prettyDate = (date: Date) =>
+	date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const newest = <T>(dateOf: (entry: T) => Date) => (a: T, b: T) =>
 	dateOf(b).valueOf() - dateOf(a).valueOf();
