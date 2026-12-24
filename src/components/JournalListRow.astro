@@ -2,7 +2,7 @@
 // One journal entry in the directory (Programs-style) list: title link +
 // date + kind/draft pills, excerpt, meta line with topic keyword pills,
 // and right-aligned reading-time stats.
-import { fmtDate } from '../lib/content';
+import { fmtDate, prettyDate } from '../lib/content';
 import { topicLabel } from '../lib/topics';
 
 interface Props {
@@ -40,7 +40,12 @@ const minutes = Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length 
 		</div>
 		{excerpt && <p class="list-row-desc">{excerpt}</p>}
 		<div class="list-row-meta">
-			<span class="meta-item">Published {fmtDate(date)}</span>
+			<span class="meta-item">
+				Published{' '}
+				<time class="relative-date" datetime={date.toISOString()} data-absolute={prettyDate(date)}>
+					{prettyDate(date)}
+				</time>
+			</span>
 			{
 				topics.length > 0 && (
 					<span class="kw-inline-list">

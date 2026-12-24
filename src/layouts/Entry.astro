@@ -9,7 +9,7 @@ import ItemLine from '../components/ItemLine.astro';
 import Panel from '../components/Panel.astro';
 import ReactionBox from '../components/ReactionBox.astro';
 import TopicChips from '../components/TopicChips.astro';
-import { fmtDate, getItems, KIND_PATH, related, type Item } from '../lib/content';
+import { getItems, KIND_PATH, prettyDate, related, type Item } from '../lib/content';
 import Base from './Base.astro';
 
 interface Props {
@@ -18,19 +18,30 @@ interface Props {
 	section: string;
 	/** Gold mono text beside the title, for example a version or model quant. */
 	ver?: string;
-	/** Muted meta line at the top of the post body, for example "Published 2026-12-18 · 4 min read". */
-	byline?: string;
+	/** Publication date for the meta line; rendered as a <time> element. */
+	date?: Date;
+	/** Reading time in minutes, shown beside the date in the meta line. */
+	minutes?: number;
 	/** Extra pills next to the kind and date. */
 	pills?: string[];
 	/** Install/run commands for the Commands tile; hidden when empty. */
 	commands?: { label?: string; command?: string }[];
 }
 
-const { item, section, ver, byline, pills = [], commands = [] } = Astro.props;
+const { item, section, ver, date, minutes, pills = [], commands = [] } = Astro.props;
 const connected = related(item, await getItems());
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'Article',
+	headline: item.title,
+	description: item.summary || undefined,
+	datePublished: date?.toISOString(),
+	url: new URL(item.url, Astro.site).toString(),
+	author: { '@type': 'Person', name: 'Shiva', url: Astro.site?.toString() },
+};
 ---
 
-<Base title={item.title} description={item.summary || undefined} hero={false}>
+<Base title={item.title} description={item.summary || undefined} hero={false} jsonLd={jsonLd}>
 	<div class="pkg-banner" slot="banner">
 		<div class="pkg-banner-inner">
 			<div class="pkg-banner-left">
@@ -54,7 +65,7 @@ const connected = related(item, await getItems());
 			<article class="panel">
 				<div class="prose">
 					{
-						byline && (
+						date && (
 							<div class="post-meta-row">
 								<p class="post-meta">
 									<svg
@@ -73,7 +84,15 @@ const connected = related(item, await getItems());
 											stroke-linejoin="round"
 										/>
 									</svg>
-									{byline}
+									Published{' '}
+									<time
+										class="relative-date"
+										datetime={date.toISOString()}
+										data-absolute={prettyDate(date)}
+									>
+										{prettyDate(date)}
+									</time>
+									{minutes !== undefined && <> · {minutes} min read</>}
 								</p>
 								<ReactionBox path={Astro.url.pathname} />
 							</div>
