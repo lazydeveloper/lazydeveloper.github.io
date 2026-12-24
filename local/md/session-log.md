@@ -646,3 +646,26 @@
   reverted — net zero).
 - **Verified:** computed style on `cmake -B build` back to
   `rgb(250, 249, 246)` / `rgb(223, 219, 208)` / weight 400.
+
+## S-042 2026-12-24 Astro site replaces the Hugo site on shiva.dev
+
+- **What happened:** User decided to replace the existing
+  shiva.dev (Hugo/LoveIt on `main`) with the Astro site
+  directly, instead of staging under a subpath. The deployment
+  plumbing already existed: `site: 'https://shiva.dev'` in
+  `astro.config.mjs`, `public/CNAME` = `shiva.dev`, and
+  `.github/workflows/deploy.yml` (Actions-based Pages, triggers
+  on push to `main`). Committed all uncommitted work on
+  `feature/astro-migration` as `8679cde`, fast-forwarded
+  `main` to it, and pushed. The push retired `hugo.yml` and
+  triggered the Astro deploy.
+- **Files changed:** everything in `8679cde` (39 files) plus
+  the branch fast-forward; no config changes needed.
+- **Verified:** `npm run check` 0 errors, build 26 pages.
+  "Deploy Astro site to Pages" run completed with success.
+  Live: `https://shiva.dev/`, `/journal/`, a journal post,
+  `/tools/`, `/rss.xml`, `/sitemap-index.xml` all 200; home
+  HTML shows Astro generator, new hero and nav, no Hugo
+  markers. `origin/main` = `8679cde`; working tree clean on
+  `main`. The old Hugo site remains recoverable from git
+  history (pre-merge `765dc33`).
