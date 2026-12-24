@@ -1,0 +1,30 @@
+---
+title: MoE models and VRAM placement
+question: When a mixture-of-experts model does not fit in VRAM, what should go to system RAM, and what does that cost in tokens per second?
+status: active
+date: 2026-12-23
+topics: []
+benchmarks:
+  - qwen4-35b-a3b-q4-k-m-rtx-5090
+  - qwen4-35b-a3b-nvfp4-rtx-5090
+repro: https://github.com/lazydeveloper/local-llm-benchmarks/tree/main/benchmarks/2026-12-basalt-vs-llamacpp-qwen4
+---
+Qwen4-35B-A3B is a mixture-of-experts model: 256 experts, 8 active per token, about 3B active parameters. Only a fraction of the weights is touched per token, which makes placement a real question: the full model is 33.6 GiB as a GGUF, but the GPU only needs the parts that run hot.
+
+## What the December 2026 run showed
+
+- llama.cpp kept the ~13.4 GB Engram lookup table (`per_layer_token_embd`) in system RAM by default and put about 22.0 GB on the GPU, all 42 layers. Decode: ~219 tok/s.
+- Basalt put 19.1 GiB on the GPU and 0.5 GiB in RAM from a 19.6 GiB `.basalt` file. Decode: ~695 tok/s (with speculative decoding on, so this is not a clean placement comparison).
+
+## Open questions
+
+- Which parts of an MoE model are safe to offload: inactive experts, embedding tables, or both?
+- How much does PCIe transfer cost per token when experts are fetched from RAM?
+- Does the Engram table belong on the GPU at all, or is RAM placement free because it is read rarely?
+- At what VRAM size does offloading stop being a trade-off and start being a wall?
+
+## Next runs
+
+1. llama.cpp with the Engram table forced onto the GPU, same prompt, to price the RAM placement.
+2. A smaller GPU (24 GB) to see where the placement boundary actually sits.
+3. Expert offloading on and off, measured separately from quantization.

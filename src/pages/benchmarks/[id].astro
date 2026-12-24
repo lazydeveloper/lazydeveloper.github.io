@@ -36,6 +36,7 @@ const replaces = (await getBenchmarks()).filter((record) => record.data.supersed
 	<table>
 		<tbody>
 			<tr><th scope="row">Model</th><td>{data.model}</td></tr>
+			{data.engine && <tr><th scope="row">Engine</th><td>{data.engine}</td></tr>}
 			<tr><th scope="row">Quantization</th><td>{data.quant}</td></tr>
 			<tr><th scope="row">Hardware</th><td>{data.hardware}</td></tr>
 			<tr><th scope="row">Tokens per second</th><td>{data.tokPerSec ?? '—'}</td></tr>

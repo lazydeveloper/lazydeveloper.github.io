@@ -1,9 +1,13 @@
 items:
-  - label: primary
-    value: RTX 4090 · 24 GB
-  - label: laptop
-    value: Apple M-series · 32 GB
-  - label: cpu
-    value: 16-core · 64 GB RAM
-note: Sample values from the prototype. Replace with your machines, then untick "Hide on the live site".
-draft: true
+  - label: GPU
+    value: NVIDIA GeForce RTX 5090 · 32 GB GDDR7
+  - label: CPU
+    value: AMD Ryzen 9 9950X3D · 16 cores / 32 threads
+  - label: Motherboard
+    value: MSI MAG X870 TOMAHAWK WIFI
+  - label: RAM
+    value: 64 GB DDR5 · 3600 MT/s CL30-30-30-58
+  - label: OS
+    value: Windows 11 Pro
+note: Full specs and CPU-Z screenshots in the benchmark repo's HARDWARE.md. Engine and driver versions change per benchmark and are listed with each run.
+draft: false

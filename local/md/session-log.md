@@ -669,3 +669,59 @@
   markers. `origin/main` = `8679cde`; working tree clean on
   `main`. The old Hugo site remains recoverable from git
   history (pre-merge `765dc33`).
+
+## S-043 2026-12-24 RTX 5090 benchmark published: 2 records, 3 journal entries, 2 research notes
+
+- **What happened:** User shared a Reddit post (Basalt vs
+  llama.cpp on an RTX 5090, Qwen4-35B-A3B) and the
+  `local-llm-benchmarks` repo. Reddit was blocked (JS
+  challenge / 403), so the repo was used as the authoritative
+  mirror: hardware (RTX 5090 32 GB, Ryzen 9 9950X3D, MSI
+  MAG X870 TOMAHAWK WIFI, 64 GB DDR5 @ 3600 MT/s, Windows 11
+  Pro build 26300, driver 610.88) and one benchmark run
+  (llama.cpp b13171 Q4_K_M ~219 tok/s vs Basalt v0.8.0 NVFP4
+  ~695 tok/s, 3 runs each, same prompt). Published: 2 real
+  benchmark records (first non-draft records; TTFT/score left
+  blank — not measured), a journal write-up with both
+  `{% benchmark-table %}` embeds and a commands tile, a rig
+  journal entry, 2 research notes (why the 3.2x gap; MoE/VRAM
+  placement), and updated the "llama.cpp vs Basalt" decision
+  guide (no longer "I cannot run Basalt"). Schema: added
+  `RTX 5090` to HARDWARE, `NVFP4` to QUANTS, and an optional
+  `engine` field on benchmark records (content.config.ts +
+  keystatic.config.ts), rendered on the record page,
+  leaderboard, and embed. Filled the `hardware-rig` singleton
+  from HARDWARE.md (nothing renders it yet — `getSite()` only).
+- **Keystatic:** confirmed working locally at `/keystatic/`
+  after fixing a broken install — `lodash` (and other
+  Keystatic deps) were missing from `node_modules`; `npm
+  install` restored them. Dashboard shows Journal 9, Research
+  6, Benchmarks 7, Tools 6. Keystatic is dev-only (loaded
+  only when `npm run dev`); production builds ship no admin.
+- **Files changed:** `src/lib/options.ts`,
+  `src/content.config.ts`, `keystatic.config.ts`,
+  `src/pages/benchmarks/[id].astro`,
+  `src/components/Leaderboard.astro`,
+  `src/components/BenchmarkTable.astro`, 2 new benchmark
+  YAMLs, 2 new journal entries, 2 new research notes,
+  updated decision-guide entry, `src/content/site/hardware-rig.yaml`,
+  `package-lock.json`.
+- **Verified:** `npm run check` 0 errors, build 35 pages.
+  Dev: all 8 new/updated pages 200; journal write-up has 4
+  embeds with 695/219 and engine names; leaderboard has the
+  Engine column; record page shows Engine row and TTFT dash.
+
+## S-044 2026-12-24 All content goes through Keystatic (D-009)
+
+- **What happened:** User directed that posts must go through
+  Keystatic. Recorded as D-009 in `decisions.md` and indexed
+  in `INDEX.md`. Verified the S-043 entries round-trip through
+  the editor: the Basalt record opens in Keystatic with the
+  new `engine` field, NVFP4, RTX 5090, 695 tok/s, method and
+  raw-results URL all loaded. From now on, content is created
+  and edited in `/keystatic/` only; hand-editing content files
+  is reserved for schema/config fixes that block Keystatic.
+- **Files changed:** `local/md/decisions.md`,
+  `local/md/INDEX.md`, `local/md/session-log.md`.
+- **Verified:** Keystatic editor loads the record form with
+  all fields populated; no content files changed.
