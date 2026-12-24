@@ -14,12 +14,11 @@ const { entry } = Astro.props;
 const item = (await getItems()).find((other) => other.kind === 'journal' && other.id === entry.id)!;
 const { Content } = await render(entry);
 const minutes = Math.max(1, Math.round((entry.body ?? '').split(/\s+/).filter(Boolean).length / 200));
-const byline = `Published ${entry.data.date.toISOString().slice(0, 10)} · ${minutes} min read`;
 // Only records that are visible in this build.
 const records = (await getBenchmarks()).filter((record) => entry.data.benchmarks.includes(record.id));
 ---
 
-<Entry item={item} section="Journal" byline={byline} commands={entry.data.commands}>
+<Entry item={item} section="Journal" date={entry.data.date} minutes={minutes} commands={entry.data.commands}>
 	<Content />
 	<PerformanceSummary records={records} />
 	{
