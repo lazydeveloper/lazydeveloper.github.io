@@ -40,7 +40,9 @@ const minutes = Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length 
 		}
 	</span>
 	<span class="compact-row-right">
-		<span class="row-stat-primary">{minutes} min read</span>
-		<span class="row-stat-sub">{topics.length} topics</span>
+		<span class="row-stats-stack">
+			<span class="row-metric"><strong>{minutes}</strong> min read</span>
+			<span class="row-metric"><strong>{topics.length}</strong> topics</span>
+		</span>
 	</span>
 </a>

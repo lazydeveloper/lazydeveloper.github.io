@@ -1,0 +1,48 @@
+---
+title: Basalt — the inference engine that only runs on Blackwell
+date: 2026-12-23
+draft: false
+excerpt: "Basalt is fast, opinionated, and useless on my GPU. I downloaded it anyway, read the docs, and here is what it actually is."
+topics: []
+commands:
+  - label: "Set up Basalt"
+    command: "uv sync"
+  - label: "Check your GPU"
+    command: ".\\bin\\basalt.exe doctor"
+---
+I downloaded Basalt on a Friday evening because the README promised things llama.cpp does not. Then I read the first line of the docs properly: NVIDIA Blackwell GPUs only. My main card is an RTX 4090. Ada, not Blackwell. So I cannot run it. I am writing this post anyway, because the interesting part is not whether it runs on my machine — it is why someone would build an engine this narrow on purpose.
+
+## What Basalt is
+
+Basalt is a local LLM inference engine from Jesus Gulfo, started from the Strata codebase in October 2026 and largely rewritten since. It serves OpenAI- and Anthropic-compatible APIs, and it is MIT licensed. The website is basaltllm.com and the repo is on GitHub.
+
+The narrowness is the point. Basalt targets Blackwell cards only — sm_120 on Linux and Windows x64, sm_121 on DGX Spark and RTX Spark. It uses CUDA 13 and cuBLAS, and it is tuned for that hardware instead of trying to run everywhere.
+
+## The model format is different
+
+llama.cpp runs GGUF. Basalt runs `.basalt` packs: weights, tokenizer, drafter and vision projector in a single file. There is a converter from GGUF, but the catalogue is curated and small — Qwen4-35B-A3B, DeepSeek-V4.1-Flash, Qwen3.8, Gemma 4, Mistral 5 Nano and a few others, each with a tuned drafter. MoE experts that do not fit in VRAM live in system RAM instead, which is how a 35B model fits on a card that could not hold it whole.
+
+## Installing it
+
+Download the release archive for your platform, extract it, then in the folder with `pyproject.toml`:
+
+```powershell
+uv sync
+.\bin\basalt.exe doctor
+```
+
+`doctor` checks the GPU and CUDA setup before you download a model. Then you download a pack, write a `basalt_config.json`, and serve:
+
+```powershell
+.\bin\basalt.exe serve --config basalt_config.json
+```
+
+The tool page has the full walkthrough:
+
+{% tool-card id="basalt" /%}
+
+## My honest position
+
+I have the Windows build downloaded. I have not run a model on it, because my GPU is not Blackwell and I am not buying a new card to test one engine. The performance numbers on the project site are the project's own, and I have not verified them. If you have a Blackwell card and want to try it, the install is straightforward. If you have anything else, this post is a curiosity, not a recommendation.
+
+That is the trade I keep coming back to: a specialist engine can be faster on its one target, but you give up the ability to run it anywhere else. llama.cpp is the opposite bet. I wrote the comparison next, because that is the real question — not which engine is better in the abstract, but which one fits the machine you actually have.

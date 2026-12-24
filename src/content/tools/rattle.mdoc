@@ -1,0 +1,47 @@
+---
+title: Rattle
+summary: A Rust-like systems language with dependent types and machine-checked proofs. Research preview — the Rattle Foundation fork ships prebuilt installers for Linux and Windows.
+kind: tool
+status: experimental
+version: Preview 2
+language: Rattle
+install: irm https://rattle-foundation.github.io/install.ps1 | iex
+repo: https://github.com/rattle-foundation/rattle
+date: 2026-12-23
+topics: []
+draft: false
+---
+Rattle is a systems programming language that tries to do something most languages don't: prove, at compile time, that your code keeps the promises you wrote down. Functions carry `requires` and `ensures` contracts, and the compiler checks them against a formal model of x86-64 hardware and the Linux kernel.
+
+It was started by Anthropic as a research preview. Anthropic's original is no longer maintained and has no installer — you build the compiler from source with Bazel. The Rattle Foundation, a group of volunteers, picked up the Apache-2.0 code and now ships prebuilt packages. That is what this page is about.
+
+## Install
+
+On Windows (PowerShell 5.1 or 7, x86-64, Python 3.11 or newer):
+
+```powershell
+irm https://rattle-foundation.github.io/install.ps1 | iex
+```
+
+On Linux (x86-64 with AVX2, Python 3.11 or newer):
+
+```bash
+curl -fsSL https://rattle-foundation.github.io/install.sh | sh
+```
+
+Homebrew and Scoop packages exist too. macOS does not have a compiler yet — only the AnTT proof checker for Apple silicon.
+
+## First program
+
+```bash
+. ~/.rattle/env
+cargo-rattle new hello && cd hello
+cargo-rattle run
+cargo-rattle prove
+```
+
+`run` just executes the program. `prove` is the interesting part: it checks the contracts. On Windows, programs run, but proving needs Linux.
+
+## Honest caveats
+
+This is a research preview, not a production language. It is not security audited, the frontend is trusted rather than verified, and known soundness holes exist. Treat it as a fascinating experiment, not as something to ship critical code in yet.

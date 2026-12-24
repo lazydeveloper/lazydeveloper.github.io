@@ -50,33 +50,3 @@ export function mergeTopics(explicit: string[], text: string): string[] {
 	return [...new Set([...explicit, ...detectTopics(text)])].filter((key) => byKey.has(key));
 }
 
-export interface TopicMatch {
-	start: number;
-	end: number;
-	key: string;
-}
-
-/**
- * Where to highlight topics inside one run of text: the first match of each
- * topic not listed in `skip`, never overlapping, in reading order.
- */
-export function findTopicMatches(text: string, skip: Set<string> = new Set()): TopicMatch[] {
-	const found: TopicMatch[] = [];
-	for (const topic of TOPICS) {
-		if (skip.has(topic.key)) continue;
-		let best: TopicMatch | undefined;
-		for (const pattern of topic.patterns) {
-			const match = pattern.exec(text);
-			if (match && match[0] && (!best || match.index < best.start)) {
-				best = { start: match.index, end: match.index + match[0].length, key: topic.key };
-			}
-		}
-		if (best) found.push(best);
-	}
-	found.sort((a, b) => a.start - b.start || b.end - a.end);
-	const kept: TopicMatch[] = [];
-	for (const match of found) {
-		if (kept.length === 0 || match.start >= kept[kept.length - 1].end) kept.push(match);
-	}
-	return kept;
-}

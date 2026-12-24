@@ -34,30 +34,42 @@
 
 ---
 
-## Where we are (handoff, 2026-12-22)
+## Where we are (handoff, 2026-12-23)
 
 Resume here. Everything below is verified unless marked otherwise.
 
 - **Dev server:** running detached at `http://localhost:4321/` (LAN:
   `http://192.168.1.206:4321/`). Restart with
   `npm run dev -- --host 0.0.0.0 --port 4321` (see T-003).
-- **Health:** `npm run check` 0 errors, `npm run build` passes (8 pages —
-  all content is still `draft: true` samples, so production builds only
-  generate list pages). Branch: `feature/astro-migration`, uncommitted.
-- **Done today:** banner byline for journal/research (S-014, placement
-  provisional — P-003); topic banner centered (S-015-era fix, no log
-  entry needed); Performance summary card on journal/research (S-015,
-  D-007); Projects module assessed — yes, keep it (S-016, A-002).
+- **Health:** `npm run check` 0 errors, `npm run build` passes
+  (26 pages). First real content is published: 3 tools (Rattle,
+  llama.cpp, Basalt) and 7 journal entries; the 12 dummy entries
+  are deleted (S-036, S-037). Research/benchmark samples are
+  still `draft: true`.
+- **Git:** last commit `37449c2` (Astro migration, S-022) — **not
+  pushed**. Everything since (S-023 → S-040) is uncommitted in the
+  working tree. Commit before any risky experiment.
+- **Done recently:** fonts settled — Open Sans body, Fantasque Sans
+  Mono for banner titles/code (S-023–S-027); home page trimmed and
+  leaderboard on top (S-018–S-020); post-body meta row with green
+  shield Published pill + Like/Love box at top and end of post,
+  once-per-browser counting (S-038–S-040, G-009); code blocks get
+  line numbers (2+ lines) and copy buttons; Commands tile copy
+  button is an icon.
 - **Parked, in order:** P-001 Keystatic GitHub mode · P-002 manual
-  "Related posts" panel on benchmarks · P-003 banner byline placement ·
-  P-004 table-of-contents panel (needs 2+ headings; sticky aside).
+  "Related posts" panel on benchmarks · P-003 banner byline
+  placement · P-004 table-of-contents panel (needs 2+ headings;
+  sticky aside).
 - **Decided, do not relitigate:** no tabs on detail pages (D-005);
-  comments at end of post via Giscus, opt-in (D-006, not implemented);
-  Commands tile is manual frontmatter only (D-004); relationships are
-  declared once, computed in reverse (A-004).
-- **Next natural steps:** implement Giscus comments (D-006); build the
-  remaining "possible" relationships in A-005 (journal → research,
-  benchmark → tool, research → tools); un-draft real content.
+  comments at end of post via Giscus, opt-in (D-006, not
+  implemented); Commands tile is manual frontmatter only (D-004);
+  relationships are declared once, computed in reverse (A-004);
+  no view counter on posts (spoils the simplicity); reaction box
+  stays horizontal.
+- **Next natural steps:** commit the current work; implement
+  Giscus comments (D-006); build the remaining "possible"
+  relationships in A-005 (journal → research, benchmark → tool,
+  research → tools); un-draft research/benchmark samples.
 
 ---
 
@@ -100,6 +112,24 @@ Resume here. Everything below is verified unless marked otherwise.
 | 2026-12-22 | [Uniform leaderboard header on the home page](session-log.md#s-020-2026-12-22-uniform-leaderboard-header-on-the-home-page) | done |
 | 2026-12-22 | [Recalled the live-embed feature (C-002)](session-log.md#s-021-2026-12-22-recalled-the-live-embed-feature-c-002) | done |
 | 2026-12-22 | [Commit the Astro migration](session-log.md#s-022-2026-12-22-commit-the-astro-migration) | done |
+| 2026-12-22 | [Switch --sans to self-hosted Open Sans](session-log.md#s-023-2026-12-22-switch-sans-to-self-hosted-open-sans) | done |
+| 2026-12-22 | [Journal row titles to Open Sans](session-log.md#s-024-2026-12-22-journal-row-titles-to-open-sans) | done |
+| 2026-12-22 | [Switch --mono to self-hosted Fantasque Sans Mono](session-log.md#s-025-2026-12-22-switch-mono-to-self-hosted-fantasque-sans-mono) | done |
+| 2026-12-22 | [Journal row titles back to mono (Fantasque)](session-log.md#s-026-2026-12-22-journal-row-titles-back-to-mono-fantasque) | done |
+| 2026-12-22 | [Open Sans for all titles except the banner](session-log.md#s-027-2026-12-22-open-sans-for-all-titles-except-the-banner) | done |
+| 2026-12-22 | [Homepage polish: link text, research title color, hover underlines, stat font](session-log.md#s-028-2026-12-22-homepage-polish-link-text-research-title-color-hover-underlines-stat-font) | done |
+| 2026-12-22 | [Sort hint to the right of the leaderboard head; nav "Apps" → "Tools"](session-log.md#s-029-2026-12-22-sort-hint-to-the-right-of-the-leaderboard-head-nav-apps-tools) | done |
+| 2026-12-22 | [Home journal row stats match /journal/ list; nav order; hero only on home](session-log.md#s-030-2026-12-22-home-journal-row-stats-match-journal-list-nav-order-hero-only-on-home) | done |
+| 2026-12-22 | [Topbar: remove brand icon and clock, enlarge the name](session-log.md#s-031-2026-12-22-topbar-remove-brand-icon-and-clock-enlarge-the-name) | done |
+| 2026-12-22 | [Brand name changed to "Shiva.dev"](session-log.md#s-032-2026-12-22-brand-name-changed-to-shivadev) | done |
+| 2026-12-22 | [Topbar search field halved](session-log.md#s-033-2026-12-22-topbar-search-field-halved) | done |
+| 2026-12-22 | [Topbar search centered](session-log.md#s-034-2026-12-22-topbar-search-centered) | done |
+| 2026-12-22 | [Home hero heading updated](session-log.md#s-035-2026-12-22-home-hero-heading-updated) | done |
+| 2026-12-23 | [First real content: 3 tools + 6 journal entries, old dummies removed](session-log.md#s-036-2026-12-23-first-real-content-3-tools-6-journal-entries-old-dummies-removed) | done |
+| 2026-12-23 | [Auto-tagging documented; package-managers post published](session-log.md#s-037-2026-12-23-auto-tagging-documented-package-managers-post-published) | done |
+| 2026-12-23 | [Like/Love counts kept inflating on toggle](session-log.md#s-038-2026-12-23-likelove-counts-kept-inflating-on-toggle) | done |
+| 2026-12-23 | [Reaction box polish: count alignment, matching pill heights](session-log.md#s-039-2026-12-23-reaction-box-polish-count-alignment-matching-pill-heights) | done |
+| 2026-12-23 | [Like/Love box at the end of the post too](session-log.md#s-040-2026-12-23-likelove-box-at-the-end-of-the-post-too) | done |
 
 ## Tasks
 
@@ -173,3 +203,4 @@ Resume here. Everything below is verified unless marked otherwise.
 | [Stats ribbon: count strip under the hero](design.md#g-005-stats-ribbon) | decided |
 | [Home layout: left / centre / right columns](design.md#g-006-home-layout) | decided |
 | [Commands tile (journal detail pages)](design.md#g-007-commands-tile-journal-detail-pages) | decided |
+| [Auto-tag highlights in post bodies](design.md#g-008-auto-tag-highlights-in-post-bodies) | decided |

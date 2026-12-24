@@ -1,0 +1,42 @@
+---
+title: Basalt
+summary: A local LLM inference engine for NVIDIA Blackwell GPUs. Serves OpenAI- and Anthropic-compatible APIs from single-file .basalt model packs.
+kind: tool
+status: experimental
+version: 0.8.0
+language: Rust
+install: uv sync
+repo: https://github.com/jesdga95/basalt
+date: 2026-12-23
+topics: []
+draft: false
+---
+Basalt is a local inference engine built for one thing: NVIDIA Blackwell GPUs (sm_120 on Linux and Windows x64, sm_121 on DGX Spark and RTX Spark). It is not a general-purpose engine like llama.cpp. It is a specialist, and it shows.
+
+Models ship as single `.basalt` packs — weights, tokenizer, drafter and vision projector in one file. MoE experts that do not fit in VRAM live in system RAM instead. The server speaks both OpenAI and Anthropic API shapes.
+
+## Install
+
+Download the release archive for your platform from GitHub releases, extract it, then in the folder containing `pyproject.toml`:
+
+```powershell
+uv sync
+.\bin\basalt.exe doctor
+```
+
+`doctor` checks your GPU and CUDA setup before you waste time on a model download.
+
+## Run a model
+
+Download a model pack, point `basalt_config.json` at it, and serve:
+
+```powershell
+uv tool run --from huggingface-hub hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir models
+.\bin\basalt.exe serve --config basalt_config.json
+```
+
+Then check `http://127.0.0.1:8080/health` and talk to `/v1/chat/completions` like any OpenAI server.
+
+## Honest caveats
+
+Blackwell only. If your GPU is not a Blackwell card, Basalt will not run on it, full stop. My main card is an RTX 4090, which is Ada, not Blackwell — so I have the Windows build downloaded but I cannot run it on my own hardware yet. The model catalogue is curated and small compared to Hugging Face, and the performance numbers on the project site are the project's own.

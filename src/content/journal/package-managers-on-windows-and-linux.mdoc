@@ -1,0 +1,95 @@
+---
+title: "Package managers on Windows and Linux: winget, Scoop, apt, dnf and pacman, explained once"
+date: 2026-12-23
+draft: false
+excerpt: "One idea, two ecosystems. What a package manager actually does, which one to use on Windows and on Linux, and the five commands you will use forever."
+topics: []
+commands:
+  - label: "Install a tool with winget (Windows)"
+    command: "winget install --id Git.Git -e"
+  - label: "Update everything with winget"
+    command: "winget upgrade --all"
+  - label: "Install a tool with apt (Debian / Ubuntu)"
+    command: "sudo apt install git"
+  - label: "Update everything with apt"
+    command: "sudo apt update && sudo apt upgrade"
+  - label: "Install a tool with pacman (Arch)"
+    command: "sudo pacman -S git"
+---
+For most of my early years as a developer, installing software meant downloading an `.exe` from a website, clicking through a wizard, and hoping the version I grabbed was not three releases behind. On Linux it was better, but only because someone else had already done the boring work for me. I did not really understand what that work was until I had to set up a fresh machine and do it myself.
+
+A package manager is the thing that does the boring work. You give it a name, it finds the right version, downloads it, installs it, and — this is the part people forget — remembers that it did so. When a new version comes out, one command updates everything. When you want it gone, one command removes it and its leftovers. No wizards, no "do you want to install the toolbar" screens.
+
+The idea is identical on Windows and Linux. The names are different, and that is where most of the confusion lives. So here is the whole thing in one post.
+
+## What a package manager actually does
+
+Strip away the branding and every package manager does the same five jobs:
+
+1. **Install** a named package, including everything it depends on.
+2. **Update** installed packages when a new version appears.
+3. **Remove** a package cleanly, dependencies included.
+4. **Search** a catalogue of available software by name.
+5. **List** what is installed, so you know what you have.
+
+If a tool does those five things, it is a package manager, whatever it calls itself. The differences between them are about where the catalogue lives, who maintains it, and whether you need administrator rights to use it.
+
+## Windows: winget first, Scoop second
+
+Windows did not have a real package manager for a long time, which is why the ecosystem is messier than Linux. Today there are three names you will hear, and you only need one of them.
+
+**winget** is the one to start with. It ships with Windows 11 and comes with the App Installer on Windows 10. Microsoft maintains it, the catalogue is large, and it installs per-machine by default, which means it can put things where they belong. The commands are plain English:
+
+```powershell
+winget install --id Git.Git -e
+winget upgrade --all
+```
+
+The `--id` flag matters. Searching by name can match several packages, and picking the wrong one is how you end up with a tool you did not ask for. The ID is the publisher and the package, and it is unambiguous.
+
+**Scoop** is the other one worth knowing. It installs into your user folder, needs no administrator rights, and installs from scripts rather than installers. That makes it fast and predictable, and it is my choice for developer tools that winget is slow to pick up. The trade-off is that it is per-user, so anything that needs to be system-wide still goes through winget.
+
+**Chocolatey** is the older option. It works, but it needs admin rights for most installs and some of its packages sit behind a paid tier now. I would not start with it in 2026.
+
+My rule on Windows: winget for everything, Scoop for the few dev tools winget lags on. Two managers is the ceiling. Three is how you end up with two versions of the same tool installed side by side.
+
+## Linux: the distro decides
+
+On Linux the package manager comes with the distribution, and you do not really get to choose. That sounds restrictive until you realise it is the whole point: the distro team tests that the packages work together, so the system stays coherent.
+
+| Distribution | Package manager | Install | Update everything |
+| --- | --- | --- | --- |
+| Debian, Ubuntu | `apt` | `sudo apt install git` | `sudo apt update && sudo apt upgrade` |
+| Fedora, RHEL | `dnf` | `sudo dnf install git` | `sudo dnf upgrade` |
+| Arch | `pacman` | `sudo pacman -S git` | `sudo pacman -Syu` |
+| openSUSE | `zypper` | `sudo zypper install git` | `sudo zypper refresh && sudo zypper update` |
+
+Same five jobs, different verbs. `apt` and `dnf` read like sentences; `pacman` uses flags (`-S` to sync and install, `-Syu` to sync and upgrade everything). Once you learn one, the others take an afternoon, not a week.
+
+The real difference is freshness. Ubuntu's `apt` is stable because it is tested hard, which means a new tool can take months to appear. Arch's `pacman` is rolling, so you get new versions within days — and occasionally a new version that breaks something else. Neither is wrong. Pick the pace you can live with, then use the manager that comes with it.
+
+One thing to be careful about on Linux: do not install the same tool twice, once from the distro and once from upstream. If `apt` has Git and you also drop a tarball in `/usr/local`, you now have two Gits and no idea which one is running. Pick one source per tool and stick to it.
+
+## The five commands, everywhere
+
+Whatever you use, these are the only commands you will reach for daily:
+
+- **Install:** `winget install`, `scoop install`, `apt install`, `dnf install`, `pacman -S`
+- **Update all:** `winget upgrade --all`, `scoop update *`, `apt update && apt upgrade`, `dnf upgrade`, `pacman -Syu`
+- **Search:** `winget search`, `scoop search`, `apt search`, `dnf search`, `pacman -Ss`
+- **Remove:** `winget uninstall`, `scoop uninstall`, `apt remove`, `dnf remove`, `pacman -R`
+- **List installed:** `winget list`, `scoop list`, `apt list --installed`, `dnf list installed`, `pacman -Q`
+
+Learn the row for your machine and you are done. Everything else is a flag you will look up once and then remember.
+
+## Two things people get wrong
+
+**Language managers are not package managers.** `npm`, `pip` and `cargo` install libraries for a specific language, into a specific project or a user folder. They are a different layer. Using `npm install -g` for system tools, or `apt` for a Python library, is how systems get messy. System tools go through the system manager; project dependencies go through the language one.
+
+**Keep a list.** On a fresh machine, the fastest way back to a working setup is a text file of what you installed. `winget export` writes one for Windows; on Linux, `apt-mark showmanual` or `pacman -Qqe` gives you the packages you chose yourself, as opposed to the ones pulled in as dependencies. Save that file somewhere you will actually find it again. Future you will be grateful.
+
+## My setup, for reference
+
+Windows: winget for everything, Scoop for a handful of dev tools. Ubuntu: `apt`, and I accept the slower pace in exchange for a system that does not surprise me. Arch on a spare machine, because I like knowing what a rolling release feels like. That is the whole story — one manager per machine, one source per tool, and a list I can rebuild from.
+
+If you take one thing from this post, take the boring one: stop downloading installers. The manager remembers what you installed, updates it, and removes it cleanly. That is most of what "keeping a machine healthy" actually means.

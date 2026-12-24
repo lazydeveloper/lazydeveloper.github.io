@@ -38,7 +38,8 @@ const recordsOf = (entry: (typeof research)[number]) =>
 const latestRun = [...allBenchmarks].sort((a, b) => b.data.runDate.valueOf() - a.data.runDate.valueOf())[0];
 const topicsOf = (text: string) => detectTopics(text);
 
-const heroTool = tools.find((tool) => tool.data.install) ?? tools[0];
+const heroTool =
+	tools.find((tool) => tool.id === 'localbench') ?? tools.find((tool) => tool.data.install) ?? tools[0];
 const quickstart = [
 	'# Install the benchmark harness',
 	heroTool?.data.install ?? 'pip install localbench',
@@ -53,7 +54,7 @@ const quickstart = [
 
 <Base hero={false}>
 	<!-- Hero band: intro on the left, quickstart card on the right. -->
-	<HeroBand>
+	<HeroBand heading="I'm Shiva, building things in AI.">
 		<div class="hero-quickstart-card">
 			<div class="hero-qs-head">
 				<span class="hero-qs-title">Quickstart</span>
@@ -87,9 +88,11 @@ const quickstart = [
 			<section id="bench">
 				<div class="dir-panel-head">
 					<h2 class="dir-panel-title">Benchmark leaderboard</h2>
-					<a class="dir-panel-more" href="/benchmarks/">View all records →</a>
+					<div class="dir-panel-head-right">
+						<span class="small muted">Click a column header to sort.</span>
+						<a class="dir-panel-more" href="/benchmarks/">View all records →</a>
+					</div>
 				</div>
-				<p class="small muted" style="margin: -4px 0 10px">Click a column header to sort.</p>
 				{
 					benchmarks.length > 0 ? (
 						<div class="pkg-list">
@@ -158,7 +161,7 @@ const quickstart = [
 			<section class="topics-section">
 				<div class="dir-panel-head">
 					<h2 class="dir-panel-title">Browse by topic</h2>
-					<a class="dir-panel-more" href="/topics/">All topics →</a>
+					<a class="dir-panel-more" href="/topics/">View all topics →</a>
 				</div>
 				<TopicTiles items={items} />
 			</section>

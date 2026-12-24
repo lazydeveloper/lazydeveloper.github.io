@@ -1,0 +1,39 @@
+---
+title: llama.cpp vs Basalt — which engine should you actually use?
+date: 2026-12-23
+draft: false
+excerpt: "One runs everywhere. One runs fast on one GPU family. I cannot run Basalt on my own card, so this is a decision guide, not a benchmark."
+topics: []
+commands:
+  - label: "Install llama.cpp on Windows"
+    command: "irm https://llama.app/install.ps1 | iex"
+  - label: "Check Basalt's GPU support"
+    command: ".\\bin\\basalt.exe doctor"
+---
+I keep getting asked which inference engine I use, and the honest answer is: llama.cpp, because it runs on the hardware I own. Basalt might be faster on a Blackwell card. I do not have a Blackwell card. So this post is not a benchmark — I have no Basalt numbers of my own — it is the decision I actually made, and the reasoning behind it.
+
+## The short version
+
+If your GPU is not Blackwell, the answer is llama.cpp. It is not close, because Basalt will not run at all. If your GPU is Blackwell and you want the fastest local inference you can get, Basalt is worth trying. Everything else is detail.
+
+## Where they differ
+
+llama.cpp is a general engine. CPU, CUDA, Metal, Vulkan, HIP — it runs on most hardware, and it runs GGUF models, which means thousands of models on Hugging Face with no conversion step. The trade is that it is tuned for breadth, not for one card.
+
+Basalt is a specialist. Blackwell only, CUDA 13, its own `.basalt` pack format, a curated model list with tuned drafters. MoE experts that do not fit in VRAM go to system RAM. The trade is that if your hardware changes, or your model is not in the catalogue, you are converting or waiting.
+
+## What I measured, and what I did not
+
+My benchmark records on this site are all llama.cpp runs on an RTX 4090 and an M-series laptop. I have the Basalt Windows build downloaded and I have read the docs, but I have not run a single model on it. The tok/s figures on the Basalt site are the project's own. I am not going to repeat them as if they were mine.
+
+If I get a Blackwell card, the first thing I will do is run the same prompt set through both engines on the same model and publish the numbers side by side. Until then, anyone telling you Basalt beats llama.cpp by a specific percentage is quoting the project, not a measurement.
+
+## My recommendation
+
+Start with llama.cpp. It installs in one command, it runs on your machine today, and the model catalogue is effectively unlimited. Move to Basalt only if you have Blackwell hardware and you have hit a wall that llama.cpp cannot move. That is the order I would do it in, and it is the order I did it in.
+
+Both tool pages have the install steps:
+
+{% tool-card id="llama-cpp" /%}
+
+{% tool-card id="basalt" /%}

@@ -26,8 +26,26 @@ const shown = commands.filter((entry) => entry.command);
 						{entry.label && <p class="cmd-tile-label">{entry.label}</p>}
 						<div class="cmd-bar cmd-bar-light">
 							<code>{entry.command}</code>
-							<button type="button" class="cmd-copy cmd-copy-light" data-copy={entry.command}>
-								copy
+							<button
+								type="button"
+								class="cmd-copy cmd-copy-light"
+								data-copy={entry.command}
+								aria-label="Copy command"
+								title="Copy command"
+							>
+								<svg
+									class="cmd-copy-icon"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<rect x="9" y="9" width="12" height="12" rx="2" />
+									<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+								</svg>
 							</button>
 						</div>
 					</div>
