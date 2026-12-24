@@ -189,6 +189,7 @@ export default config({
 					},
 				}),
 				model: fields.text({ label: 'Model', validation: { isRequired: true } }),
+				engine: fields.text({ label: 'Engine', description: 'For example "llama.cpp b13171" or "Basalt v0.8.0".' }),
 				quant: fields.select({ label: 'Quantization', options: options(QUANTS), defaultValue: 'Q4_K_M' }),
 				hardware: fields.select({ label: 'Hardware', options: options(HARDWARE), defaultValue: HARDWARE[0] }),
 				tokPerSec: fields.number({ label: 'Tokens per second', step: 0.1, validation: { min: 0 } }),

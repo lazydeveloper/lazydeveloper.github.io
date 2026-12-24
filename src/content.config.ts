@@ -70,6 +70,7 @@ const benchmarks = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		model: z.string(),
+		engine: text,
 		quant: z.enum(QUANTS),
 		hardware: z.enum(HARDWARE),
 		tokPerSec: number,

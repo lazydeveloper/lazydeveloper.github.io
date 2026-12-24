@@ -1,0 +1,18 @@
+title: Qwen4-35B-A3B NVFP4 on RTX 5090 (Basalt)
+model: Qwen4-35B-A3B
+engine: Basalt v0.8.0
+quant: NVFP4
+hardware: RTX 5090
+tokPerSec: 695
+verdict: ~3.2x faster decode than llama.cpp, speculative decoding on
+method: >-
+  Same prompt, same client, sent directly to the server's OpenAI-compatible
+  API. One engine at a time on port 8080, freshly started, 3 runs back to
+  back. Context 65,536 tokens, one request at a time, model default
+  sampling (temperature 1.0, top_p 0.95, top_k 20), thinking on. Decode
+  tok/s read from the server log. Runs: 682.3, 717.6, 684.7 tok/s.
+  Speculative decoding on by default (spec=8, ~62-77% of drafts accepted).
+  Int8 KV cache. Prefill not compared: the prompt is only 44 tokens.
+runDate: 2026-12-23
+rawResults: https://github.com/lazydeveloper/local-llm-benchmarks/tree/main/benchmarks/2026-12-basalt-vs-llamacpp-qwen4
+draft: false

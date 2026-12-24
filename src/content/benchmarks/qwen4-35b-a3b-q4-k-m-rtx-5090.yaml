@@ -1,0 +1,18 @@
+title: Qwen4-35B-A3B Q4_K_M on RTX 5090 (llama.cpp)
+model: Qwen4-35B-A3B
+engine: llama.cpp b13171
+quant: Q4_K_M
+hardware: RTX 5090
+tokPerSec: 219
+verdict: solid baseline, no speculative decoding
+method: >-
+  Same prompt, same client, sent directly to the server's OpenAI-compatible
+  API. One engine at a time on port 8080, freshly started, 3 runs back to
+  back. Context 65,536 tokens, one request at a time, model default
+  sampling (temperature 1.0, top_p 0.95, top_k 20), thinking on. Decode
+  tok/s read from the server log. Runs: 217.1, 221.5, 219.1 tok/s.
+  Prefill not compared: the prompt is only 44 tokens. The 13.4 GB Engram
+  lookup table stayed in system RAM; all 42 layers on the GPU.
+runDate: 2026-12-23
+rawResults: https://github.com/lazydeveloper/local-llm-benchmarks/tree/main/benchmarks/2026-12-basalt-vs-llamacpp-qwen4
+draft: false

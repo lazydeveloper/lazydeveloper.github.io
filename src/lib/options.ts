@@ -12,10 +12,11 @@ export const QUANTS = [
 	'Q6_K',
 	'Q8_0',
 	'F16',
+	'NVFP4',
 	'other',
 ] as const;
 
-export const HARDWARE = ['RTX 4090', 'RTX 4070', 'M-series', 'CPU only'] as const;
+export const HARDWARE = ['RTX 5090', 'RTX 4090', 'RTX 4070', 'M-series', 'CPU only'] as const;
 
 export const RESEARCH_STATUSES = ['draft', 'active', 'published', 'archived'] as const;
 export const PROJECT_STATUSES = ['active', 'paused', 'shipped', 'archived'] as const;

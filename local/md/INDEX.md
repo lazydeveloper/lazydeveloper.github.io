@@ -85,6 +85,7 @@ Resume here. Everything below is verified unless marked otherwise.
 | 2026-12-21 | [Comments at the end of the post, not in a tab](decisions.md#d-006-comments-at-the-end-of-the-post-not-in-a-tab) | decided |
 | 2026-12-22 | [Performance summary card instead of a Benchmarks tab](decisions.md#d-007-performance-summary-card-instead-of-a-benchmarks-tab) | decided |
 | 2026-12-22 | [Benchmarks stays a top-level module and nav section](decisions.md#d-008-benchmarks-stays-a-top-level-module-and-nav-section) | decided |
+| 2026-12-24 | [All content goes through Keystatic](decisions.md#d-009-all-content-goes-through-keystatic) | decided |
 
 ## Session log
 

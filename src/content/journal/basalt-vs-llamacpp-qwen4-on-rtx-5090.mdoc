@@ -1,0 +1,69 @@
+---
+title: "Basalt vs llama.cpp on an RTX 5090: Qwen4-35B-A3B, measured"
+date: 2026-12-23
+draft: false
+excerpt: "Same GPU, same model, same prompt. Basalt generated tokens about 3.2x faster than llama.cpp. Here is what I ran, what I measured, and what I did not."
+topics: []
+benchmarks:
+  - qwen4-35b-a3b-q4-k-m-rtx-5090
+  - qwen4-35b-a3b-nvfp4-rtx-5090
+commands:
+  - label: "Start llama.cpp (Qwen4-35B-A3B)"
+    command: ".\\start-qwen4.ps1"
+  - label: "Start Basalt"
+    command: ".\\bin\\basalt.exe serve --config basalt_config.json"
+  - label: "Send the benchmark prompt"
+    command: ".\\send-request.ps1"
+---
+I finally have a Blackwell card, so I ran the test I kept promising: the same model through both engines, on the same machine, with the same prompt. Basalt was about 3.2x faster at generating tokens. That is the headline. The rest of this post is the fine print, because the fine print is where the interesting part lives.
+
+## What I ran
+
+Qwen4-35B-A3B, a mixture-of-experts model: 256 experts, 8 active per token, about 3B active parameters. One prompt, sent directly to each server's OpenAI-compatible API, no chat UI and no hidden system prompt:
+
+> Write a Java Spring Boot REST controller for a simple todo list with create, read, update and delete endpoints.
+
+One engine at a time, both on port 8080, freshly started, three runs back to back. Context 65,536 tokens on both, one request at a time, model default sampling, thinking on. I read the decode speed from each server's own log.
+
+| Engine | Quant | Run 1 | Run 2 | Run 3 | Average |
+| --- | --- | --- | --- | --- | --- |
+| llama.cpp b13171 | Q4_K_M | 217.1 tok/s | 221.5 tok/s | 219.1 tok/s | ~219 tok/s |
+| Basalt v0.8.0 | NVFP4 | 682.3 tok/s | 717.6 tok/s | 684.7 tok/s | ~695 tok/s |
+
+The two records behind this table:
+
+{% benchmark-table id="qwen4-35b-a3b-q4-k-m-rtx-5090" /%}
+
+{% benchmark-table id="qwen4-35b-a3b-nvfp4-rtx-5090" /%}
+
+## Why the gap is not just "Basalt is faster"
+
+Three things differ besides the engine, and I am not going to pretend they do not matter.
+
+First, the quantization format. llama.cpp ran Q4_K_M in GGUF; Basalt ran NVFP4, Blackwell's native 4-bit format. Different formats, different speed and different quality trade-offs. I did not compare output quality, so I cannot say what the extra speed cost.
+
+Second, speculative decoding. Basalt ran with it on by default (`spec=8`, roughly 62-77% of drafts accepted). llama.cpp ran without it. That accounts for part of the gap, and it is the part I most want to re-test: llama.cpp has an MTP draft path, and a fairer comparison would turn it on.
+
+Third, the KV cache: int8 in Basalt, f16 in llama.cpp. Smaller cache, faster attention, possibly slightly different output.
+
+## Memory placement
+
+The model files are not the same size either. The GGUF is 33.6 GiB including a ~13.4 GB Engram lookup table, and that table stays in system RAM by default in llama.cpp — about 22.0 GB went on the GPU, all 42 layers. Basalt's `.basalt` file is 19.6 GiB, with 19.1 GiB on the GPU and 0.5 GiB in RAM. On a 32 GB card both fit comfortably, but the placement difference is worth knowing before you assume the bigger file means the slower run.
+
+## What I did not measure
+
+Prefill. The prompt is only 44 tokens, so time to first token tells you almost nothing here. I also did not test quality, long contexts, or more than one prompt. This is one data point on one machine, not a ranking of engines.
+
+## Reproduce it
+
+The scripts, configs and raw server logs are in the benchmark repo:
+
+- [local-llm-benchmarks — 2026-12-basalt-vs-llamacpp-qwen4](https://github.com/lazydeveloper/local-llm-benchmarks/tree/main/benchmarks/2026-12-basalt-vs-llamacpp-qwen4)
+
+Start one engine, run the request script three times, read the decode speed from the log, stop the server, repeat with the other engine. The hardware is listed in the repo's `HARDWARE.md`.
+
+Both engines, for reference:
+
+{% tool-card id="llama-cpp" /%}
+
+{% tool-card id="basalt" /%}

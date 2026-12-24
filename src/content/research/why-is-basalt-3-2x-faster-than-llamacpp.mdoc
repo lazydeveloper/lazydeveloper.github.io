@@ -1,0 +1,34 @@
+---
+title: Why is Basalt 3.2x faster than llama.cpp?
+question: On the same RTX 5090 and the same model, Basalt decoded at ~695 tok/s against llama.cpp's ~219 tok/s. How much of that gap is the NVFP4 format, how much is speculative decoding, and how much is the engine itself?
+status: active
+date: 2026-12-23
+topics: []
+benchmarks:
+  - qwen4-35b-a3b-q4-k-m-rtx-5090
+  - qwen4-35b-a3b-nvfp4-rtx-5090
+repro: https://github.com/lazydeveloper/local-llm-benchmarks/tree/main/benchmarks/2026-12-basalt-vs-llamacpp-qwen4
+---
+The December 2026 run on the RTX 5090 showed Basalt generating tokens about 3.2x faster than llama.cpp on Qwen4-35B-A3B. The comparison was not clean: different quantization formats (NVFP4 vs Q4_K_M), speculative decoding on in Basalt and off in llama.cpp, and an int8 KV cache against f16. This note tracks what would separate those effects.
+
+## What is known
+
+- Basalt v0.8.0, NVFP4, speculative decoding on (`spec=8`, ~62-77% of drafts accepted): ~695 tok/s average over 3 runs.
+- llama.cpp b13171, Q4_K_M, no speculative decoding: ~219 tok/s average over 3 runs.
+- Same prompt (44 tokens), same client, same context (65,536), same sampling, thinking on. Prefill was not compared.
+
+## What is not known
+
+- How much of the gap disappears when llama.cpp runs its MTP draft path.
+- Whether NVFP4 and Q4_K_M produce comparable output quality on this model.
+- Whether the int8 KV cache changes anything measurable at this context size.
+- Time to first token for either engine on a longer prompt.
+
+## Next runs
+
+1. llama.cpp with the MTP draft path enabled, same prompt and settings.
+2. Basalt with speculative decoding off, to isolate the drafter's contribution.
+3. A quality check on both outputs (same prompt, scored the same way).
+4. A longer prompt so prefill and TTFT can be compared honestly.
+
+Until those runs exist, the honest statement is the narrow one: on this machine, this model, this prompt, Basalt was faster. The reason is still open.

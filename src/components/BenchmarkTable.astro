@@ -33,6 +33,7 @@ const data = record && (import.meta.env.DEV || !record.data.draft) ? record.data
 				<thead>
 					<tr>
 						<th>Model</th>
+						<th>Engine</th>
 						<th>Quant</th>
 						<th>Hardware</th>
 						<th class="num">tok/s</th>
@@ -44,6 +45,7 @@ const data = record && (import.meta.env.DEV || !record.data.draft) ? record.data
 				<tbody>
 					<tr>
 						<td>{data.model}</td>
+						<td>{data.engine ?? ''}</td>
 						<td>{data.quant}</td>
 						<td>{data.hardware}</td>
 						<td class="num">{data.tokPerSec}</td>

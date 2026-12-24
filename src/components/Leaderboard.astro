@@ -20,6 +20,7 @@ const topicsOf = (data: CollectionEntry<'benchmarks'>['data']) =>
 	<thead>
 		<tr>
 			<th data-sort="text"><button type="button">Model</button></th>
+			<th data-sort="text"><button type="button">Engine</button></th>
 			<th data-sort="text"><button type="button">Quant</button></th>
 			<th data-sort="text"><button type="button">Hardware</button></th>
 			<th class="num" data-sort="num"><button type="button">tok/s</button></th>
@@ -36,6 +37,7 @@ const topicsOf = (data: CollectionEntry<'benchmarks'>['data']) =>
 					<td>
 						<a href={`/benchmarks/${id}/`}>{data.model}</a>
 					</td>
+					<td>{data.engine ?? ''}</td>
 					<td>{data.quant}</td>
 					<td>{data.hardware}</td>
 					<td class="num">{data.tokPerSec ?? ''}</td>

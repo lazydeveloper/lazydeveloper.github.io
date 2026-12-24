@@ -163,3 +163,29 @@
 - **Rejected:** Folding benchmarks into journal/research only;
   demoting Benchmarks from the nav (revisit only if the leaderboard
   stays thin after real records accumulate).
+
+## D-009 All content goes through Keystatic
+
+- **Date:** 2026-12-24
+- **Status:** decided
+- **Context:** Content was being created by hand-editing `.mdoc` /
+  `.yaml` files directly (including the RTX 5090 benchmark set in
+  S-043). The user wants every post, record, and singleton to go
+  through Keystatic instead.
+- **Decision:** All content creation and editing happens in
+  Keystatic at `/keystatic/` (`npm run dev` only). Hand-editing
+  content files is not done, except to fix a schema/config bug
+  that blocks Keystatic itself. When a new field or option is
+  needed, add it to `keystatic.config.ts` and
+  `src/content.config.ts` first, then create the entry in the UI.
+- **Rationale:** One authoring path keeps frontmatter valid by
+  construction (no YAML colon quoting, no missing fences), keeps
+  slugs and relationships consistent, and makes the workflow
+  usable without touching the filesystem.
+- **Rejected:** Direct file editing for speed; a hybrid where
+  "simple" entries bypass Keystatic.
+- **Note:** Keystatic is dev-only (loaded only when `npm run dev`
+  runs; production builds ship no admin). Edits write to the repo
+  files; commit and push to publish. Verified 2026-12-24: the
+  S-043 records round-trip through the editor, including the new
+  `engine` field.

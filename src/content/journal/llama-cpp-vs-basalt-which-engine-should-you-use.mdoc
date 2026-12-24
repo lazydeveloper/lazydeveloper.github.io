@@ -2,15 +2,18 @@
 title: llama.cpp vs Basalt — which engine should you actually use?
 date: 2026-12-23
 draft: false
-excerpt: "One runs everywhere. One runs fast on one GPU family. I cannot run Basalt on my own card, so this is a decision guide, not a benchmark."
+excerpt: "One runs everywhere. One runs fast on one GPU family. I now own a Blackwell card, so I measured both on the same model — here is the decision, and the numbers behind it."
 topics: []
+benchmarks:
+  - qwen4-35b-a3b-q4-k-m-rtx-5090
+  - qwen4-35b-a3b-nvfp4-rtx-5090
 commands:
   - label: "Install llama.cpp on Windows"
     command: "irm https://llama.app/install.ps1 | iex"
   - label: "Check Basalt's GPU support"
     command: ".\\bin\\basalt.exe doctor"
 ---
-I keep getting asked which inference engine I use, and the honest answer is: llama.cpp, because it runs on the hardware I own. Basalt might be faster on a Blackwell card. I do not have a Blackwell card. So this post is not a benchmark — I have no Basalt numbers of my own — it is the decision I actually made, and the reasoning behind it.
+I keep getting asked which inference engine I use, and the honest answer is: llama.cpp, because it runs on the hardware I own. Basalt might be faster on a Blackwell card. I did not have a Blackwell card when I first wrote this — now I do, and I ran the same model through both engines on the same machine. The numbers are in [Basalt vs llama.cpp on an RTX 5090](/journal/basalt-vs-llamacpp-qwen4-on-rtx-5090/). This post is still the decision, and the reasoning behind it — just with measurements now.
 
 ## The short version
 
@@ -22,11 +25,11 @@ llama.cpp is a general engine. CPU, CUDA, Metal, Vulkan, HIP — it runs on most
 
 Basalt is a specialist. Blackwell only, CUDA 13, its own `.basalt` pack format, a curated model list with tuned drafters. MoE experts that do not fit in VRAM go to system RAM. The trade is that if your hardware changes, or your model is not in the catalogue, you are converting or waiting.
 
-## What I measured, and what I did not
+## What I measured
 
-My benchmark records on this site are all llama.cpp runs on an RTX 4090 and an M-series laptop. I have the Basalt Windows build downloaded and I have read the docs, but I have not run a single model on it. The tok/s figures on the Basalt site are the project's own. I am not going to repeat them as if they were mine.
+I ran Qwen4-35B-A3B through both engines on the RTX 5090, same prompt, three runs each. Basalt decoded at about 695 tok/s against llama.cpp's 219 — roughly 3.2x faster. The full write-up, with the caveats (different quant formats, speculative decoding on in Basalt only, int8 vs f16 KV cache), is in [Basalt vs llama.cpp on an RTX 5090](/journal/basalt-vs-llamacpp-qwen4-on-rtx-5090/).
 
-If I get a Blackwell card, the first thing I will do is run the same prompt set through both engines on the same model and publish the numbers side by side. Until then, anyone telling you Basalt beats llama.cpp by a specific percentage is quoting the project, not a measurement.
+The gap is real, but it is not a clean engine-versus-engine comparison yet. The next runs — llama.cpp with its MTP draft path, Basalt with speculative decoding off — are what will separate the format from the engine. Until then, treat 3.2x as one data point on one machine, not a ranking.
 
 ## My recommendation
 
