@@ -343,3 +343,306 @@
   theme removed; Astro 7 + Markdoc + Keystatic site, deploy workflow,
   and `local/md/` docs added). Working tree clean afterwards.
 - **Note:** Commit is local only; not pushed.
+
+## S-023 2026-12-22 Switch --sans to self-hosted Open Sans
+
+- **What happened:** Replaced the system-only `--sans` stack with
+  self-hosted Open Sans via `@fontsource/open-sans` (latin subset,
+  weights 400/400-italic/600/700/800), imported in `Base.astro`.
+  `--sans` now leads with `'Open Sans'` and keeps the system stack
+  as fallback. Mono stack unchanged. Every visitor now sees the
+  same body font instead of Segoe UI / San Francisco / Roboto.
+- **Files changed:**
+  - `package.json` / `package-lock.json` � added `@fontsource/open-sans`
+  - `src/layouts/Base.astro` � five Fontsource imports
+  - `src/styles/global.css` � `--sans` leads with `'Open Sans'`
+- **Verified:** `npm run check` 0 errors; dev serves all five
+  `@font-face` rules (400, 600, 700, 800 + italic) and the updated
+  `--sans` stack.
+
+## S-024 2026-12-22 Journal row titles to Open Sans
+
+- **What happened:** Home journal row titles (`.pkg-name` in
+  `JournalRow.astro`) changed from `--mono` to `--sans` (Open Sans),
+  keeping weight 700 and 14px. Banner titles stay mono; research
+  card titles still mono (pending decision). `.pkg-name` is also
+  used by `CompactRow.astro`, so it changes there too.
+- **Files changed:** `src/styles/global.css` � `.pkg-name`
+  `font-family: var(--sans)`.
+- **Verified:** `npm run check` 0 errors; dev home renders journal
+  rows and the served CSS shows `.pkg-name` using `--sans`.
+
+## S-025 2026-12-22 Switch --mono to self-hosted Fantasque Sans Mono
+
+- **What happened:** Replaced the system-only `--mono` stack with
+  self-hosted Fantasque Sans Mono via `@fontsource/fantasque-sans-mono`
+  (latin subset, weights 400/400-italic/700/700-italic), imported in
+  `Base.astro`. `--mono` now leads with `'Fantasque Sans Mono'` and
+  keeps the system mono stack as fallback. Affects banner titles,
+  tables, code, badges, and research card titles.
+- **Files changed:**
+  - `package.json` / `package-lock.json` � added `@fontsource/fantasque-sans-mono`
+  - `src/layouts/Base.astro` � four Fontsource imports
+  - `src/styles/global.css` � `--mono` leads with `'Fantasque Sans Mono'`
+- **Verified:** `npm run check` 0 errors; dev serves both weights
+  (400, 700) and the updated `--mono` stack.
+
+## S-026 2026-12-22 Journal row titles back to mono (Fantasque)
+
+- **What happened:** Reverted S-024: home journal row titles
+  (`.pkg-name`) go back to `--mono` (now Fantasque Sans Mono),
+  weight 700, 14px. The Open Sans trial for journal rows was
+  dropped; Open Sans remains the body/`--sans` font.
+- **Files changed:** `src/styles/global.css` � `.pkg-name`
+  `font-family: var(--mono)`.
+- **Verified:** `npm run check` 0 errors; dev home CSS shows
+  `.pkg-name` using `--mono`.
+
+## S-027 2026-12-22 Open Sans for all titles except the banner
+
+- **What happened:** All non-banner titles now use `--sans` (Open
+  Sans). Switched `.pkg-name` (journal rows), `.research-card-title`,
+  `.pkg-name-lg` (journal directory rows), and `.topic-name` (topic
+  tiles) from `--mono` to `--sans`, keeping sizes/weights. Section
+  heads (`.dir-panel-title`, incl. Benchmark leaderboard) already
+  used `--sans`. The banner title (`.pkg-banner-name`) stays
+  `--mono` (Fantasque Sans Mono), as do all data/metadata: tables,
+  dates, scores, pills, code.
+- **Files changed:** `src/styles/global.css` � four title classes.
+- **Verified:** `npm run check` 0 errors; dev CSS shows the four
+  classes on `--sans` and `.pkg-banner-name` still on `--mono`.
+
+## S-028 2026-12-22 Homepage polish: link text, research title color, hover underlines, stat font
+
+- **What happened:** Four homepage tweaks. (1) "All topics" →
+  "View all topics" in `index.astro`. (2) Research card titles
+  `.research-card-title` switched from `var(--ink)` (near-black)
+  to `var(--link)` (dark green) to match Journal titles.
+  (3) Hover underline: the global `a:hover` already underlines,
+  but `.compact-row` suppressed it with `!important`; added
+  `.compact-row:hover .pkg-name` and `.topic-tile:hover
+  .topic-name` underline rules (research card titles are real
+  `<a>`s and already underlined). (4) Journal row right-side
+  stats `.row-stat-primary` / `.row-stat-sub` switched from
+  `--mono` to `--sans` (Open Sans).
+- **Files changed:** `src/pages/index.astro`, `src/styles/global.css`.
+- **Verified:** `npm run check` 0 errors; dev HTML shows "View all
+  topics" (no bare "All topics") and all four CSS rules in the
+  inlined styles.
+
+## S-029 2026-12-22 Sort hint to the right of the leaderboard head; nav "Apps" → "Tools"
+
+- **What happened:** (5) Moved "Click a column header to sort."
+  from a standalone paragraph under the Benchmark leaderboard
+  head into the head row itself, right-aligned in a new
+  `.dir-panel-head-right` flex group beside "View all records →"
+  — no empty space between the title and the table. (6) Renamed
+  the header nav entry from "Apps" to "Tools" (href `/tools/`
+  unchanged), resolving the nav-vs-code naming inconsistency
+  flagged earlier.
+- **Files changed:** `src/pages/index.astro`, `src/layouts/Base.astro`,
+  `src/styles/global.css`.
+- **Verified:** `npm run check` 0 errors; dev HTML shows the hint
+  as a span inside `.dir-panel-head-right` and the nav rendering
+  "Tools" with no "Apps".
+
+## S-030 2026-12-22 Home journal row stats match /journal/ list; nav order; hero only on home
+
+- **What happened:** (7) Home `JournalRow` right-side stats now
+  use the `/journal/` list pattern: `.row-stats-stack` /
+  `.row-metric` with `<strong>{n}</strong> min read` and
+  `<strong>{n}</strong> topics` — bold number, plain text, no
+  Read button. `.row-metric strong` stays `--mono` on the list
+  page; a `.compact-row-right .row-metric strong` override keeps
+  the home numbers in Open Sans. (Nav) Header order changed to
+  Journal, Research, Benchmarks, Tools, Projects. (Hero) The
+  four section indexes (research, benchmarks, tools, projects)
+  render through `List.astro`, which passed no `hero` prop, so
+  they got the default hero band; added `hero={false}` in
+  `List.astro` — one fix for all four. Home keeps its own hero
+  slot; `/journal/` already had `hero={false}`.
+- **Files changed:** `src/components/JournalRow.astro`,
+  `src/styles/global.css`, `src/layouts/Base.astro`,
+  `src/layouts/List.astro`.
+- **Verified:** `npm run check` 0 errors; dev HTML shows no
+  `<section class="hero-band">` on any of the five section
+  pages, nav order Journal > Research > Benchmarks > Tools >
+  Projects, and home rows rendering `row-stats-stack` /
+  `row-metric` / `<strong>` numbers (dev injects
+  `data-astro-source-*` attributes between tags, so naive
+  `<strong>\d+</strong>` regexes miss — verified by dumping the
+  block directly).
+
+## S-031 2026-12-22 Topbar: remove brand icon and clock, enlarge the name
+
+- **What happened:** Removed the `.brand-mark` SVG icon before
+  the site name and the live New York clock (markup, its
+  `setInterval` script, and the now-unused `.brand-mark` /
+  `.brand-text` CSS). The name (`.brand-word`) grew from 18px
+  to 24px so it reads as the topbar's anchor.
+- **Files changed:** `src/layouts/Base.astro`, `src/styles/global.css`.
+- **Verified:** `npm run check` 0 errors; dev HTML has no
+  `brand-mark` or `id="clock"`, and `.brand-word` is 24px.
+
+## S-032 2026-12-22 Brand name changed to "Shiva.dev"
+
+- **What happened:** `profile.name` in `src/content/site/profile.yaml`
+  changed from `Shiva` to `Shiva.dev`. The topbar brand renders
+  `profile.name`, so the logo text updates everywhere; page
+  titles (`{title} · {profile.name}`) follow automatically.
+- **Files changed:** `src/content/site/profile.yaml`.
+- **Verified:** `npm run check` 0 errors; dev HTML shows
+  `Shiva.dev` in `.brand-word` and in the `<title>`.
+
+## S-033 2026-12-22 Topbar search field halved
+
+- **What happened:** `.topbar-search` max-width reduced from
+  470px to 235px (flex basis 260px → 200px so it still fits
+  comfortably on narrower screens).
+- **Files changed:** `src/styles/global.css`.
+- **Verified:** `npm run check` 0 errors; dev CSS shows
+  `.topbar-search` at `max-width: 235px`.
+
+## S-034 2026-12-22 Topbar search centered
+
+- **What happened:** The topbar row is now brand (left, `flex:
+  1 1 0`), search (centered, fixed 235px), nav (right,
+  `flex: 1 1 0`, `justify-content: flex-end`). Equal flex
+  growth on both sides keeps the search visually centered
+  regardless of brand/nav widths. The ≤900px rule still drops
+  the search to a full-width row below.
+- **Files changed:** `src/styles/global.css`.
+- **Verified:** `npm run check` 0 errors; dev CSS shows all
+  three flex rules.
+
+## S-035 2026-12-22 Home hero heading updated
+
+- **What happened:** Home hero heading set via the `heading`
+  prop on `HeroBand`: "I'm Shiva, a developer building my way
+  into AI." (The default profile-derived heading is unchanged
+  for any other page using `HeroBand`.)
+- **Files changed:** `src/pages/index.astro`.
+- **Verified:** `npm run check` 0 errors; dev HTML renders the
+  new heading in `.hero-heading` (apostrophe HTML-escaped as
+  `&#39;`).
+
+## S-036 2026-12-23 First real content: 3 tools + 6 journal entries, old dummies removed
+
+- **What happened:** Replaced all 12 dummy journal entries with
+  six real, published (`draft: false`) posts, written in plain
+  first-person English from verified facts (research agent,
+  primary sources): (1) What is Rattle, and why does it exist?
+  (2) Rattle vs Rust (3) Running a model locally with llama.cpp
+  (4) Basalt — the Blackwell-only inference engine (5) llama.cpp
+  vs Basalt (6) NVIDIA open models — Cosmos 3 and Nemotron.
+  Created three matching tool entries (rattle, llama-cpp,
+  basalt) with install commands, embedded via
+  `{% tool-card %}` in the posts; posts carry `commands:` tiles.
+  Honesty flags baked in: Rattle original is unmaintained
+  (Foundation fork has the only prebuilt installers), maraca is
+  unofficial, Basalt is Blackwell-only so it cannot run on the
+  author's RTX 4090 (Ada), NVIDIA Nemotron licenses unverified
+  and the Dec 2026 quote was Kari Briski, not Huang. Hero
+  quickstart pinned to `localbench` so the new tools (dated
+  today) don't hijack it.
+- **Files changed:** 6 new `src/content/journal/*.mdoc`, 3 new
+  `src/content/tools/*.mdoc`, 12 dummy journal files deleted,
+  `src/pages/index.astro` (heroTool pin).
+- **Verified:** `npm run check` 0 errors; `npm run build` 25
+  pages; all 6 posts + 3 tools + `/journal/` + home return 200;
+  tool-card embeds and commands tiles render; home shows all 6
+  rows; old dummies absent from `dist`.
+- **Still sample data (not touched):** research notes, benchmark
+  records, and the site singletons (hardware-rig, now, etc.) are
+  still `draft: true` placeholders — they stay hidden in
+  production builds until replaced.
+
+## S-037 2026-12-23 Auto-tagging documented; package-managers post published
+
+- **What happened:** User asked why words like `llama.cpp` and `GGUF`
+  are highlighted in post bodies. Traced it to build-time auto-tagging
+  (Markdoc `text` transform in `markdoc.config.ts` + `TOPICS` in
+  `src/lib/topics.ts`): first mention of each detected topic per
+  document becomes a clickable `<mark class="autotag">`, never a link.
+  Documented properly: expanded A-003 in `architecture.md` (taxonomy,
+  detection/merge, in-body highlights, click-to-filter, no DOM
+  scanning) and added G-008 in `design.md` (highlight styling).
+  Also published a new journal post, "Package managers on Windows and
+  Linux: winget, Scoop, apt, dnf and pacman, explained once"
+  (`src/content/journal/package-managers-on-windows-and-linux.mdoc`),
+  with a `commands:` tile and a distro comparison table.
+- **Files changed:** `local/md/architecture.md`, `local/md/design.md`,
+  `local/md/session-log.md`, `local/md/INDEX.md`, new journal `.mdoc`.
+- **Verified:** `npm run check` 0 errors; new post returns 200 with
+  title and commands tile rendered.
+
+## S-038 2026-12-23 Like/Love counts kept inflating on toggle
+
+- **What happened:** User reported Like/Love numbers kept increasing.
+  Root cause: the Abacus counter only increments (no keyless
+  decrement), and the handler hit `/hit/` on **every** like, so each
+  like → unlike → like cycle added a phantom like to the server
+  total; the local "withdrew" compensation only masked it until the
+  next reload. Fixed in `Base.astro`: a new `counted-v3-*`
+  localStorage flag records that this browser's like is already in
+  the server total, so re-likes only adjust the display locally.
+  State saved by the previous version is migrated (flag present →
+  counted). The view counter was also removed from the box earlier
+  in this session (user: it spoils the simplicity).
+- **Files changed:** `src/layouts/Base.astro`, `local/md/session-log.md`.
+- **Verified:** `npm run check` 0 errors, build 26 pages. Live on the
+  llama.cpp post: like 9 → 10, unlike → 9, re-like → 10, reload
+  still 10 with the button pressed, unlike after reload → 9.
+
+## S-039 2026-12-23 Reaction box polish: count alignment, matching pill heights
+
+- **What happened:** Two visual fixes on the post-body meta row
+  (`.post-meta-row` in `Entry.astro`): (1) the Like/Love counts
+  looked top-heavy — bounding boxes were already centered, but
+  digit ink sits on the baseline above the em-box center the icon
+  aligns to, so `.post-react-count` got `line-height: 1` plus a
+  1px `translateY` nudge. (2) The Published pill (`.post-meta`)
+  was 28px tall vs the reaction box's 24.3px; aligned the pill to
+  the box's metrics (padding `4px 10px`, radius 6px, `line-height:
+  1`, shield icon 14px → 15px). A vertical (stacked) variant of
+  the reaction box was tried and immediately reverted at the
+  user's request — horizontal stays.
+- **Files changed:** `src/styles/global.css`.
+- **Verified:** live measurements — both boxes 24.33px tall with
+  identical centers; count delta exactly 1px below icon center.
+  `npm run check` 0 errors.
+
+## S-040 2026-12-23 Like/Love box at the end of the post too
+
+- **What happened:** User wanted the Like/Love box at the end of
+  the post as well as at the top. Extracted the box into
+  `src/components/ReactionBox.astro` (Like + Love buttons, keyed
+  by `data-react` / `data-react-path`) and rendered it twice in
+  `Entry.astro`: in the top meta row and in a new `.post-end`
+  wrapper (right-aligned, `margin-top: 1.4em`) after the body
+  slot. The `Base.astro` handler was restructured to group
+  buttons by kind, so both boxes share one fetch, one server
+  hit, and one state — clicking either updates both, and the
+  once-per-browser counting rule from S-038 still holds.
+- **Files changed:** new `src/components/ReactionBox.astro`,
+  `src/layouts/Entry.astro`, `src/layouts/Base.astro`,
+  `src/styles/global.css`.
+- **Verified:** `npm run check` 0 errors, build 26 pages. Live:
+  two boxes, both 9 / 13; bottom-box like → both 10 and pressed;
+  top-box unlike → both 9; reload still 9 / 13, no inflation.
+  Recorded as G-009 in `design.md`.
+
+## S-041 2026-12-23 Inline-code highlight tried, then undone
+
+- **What happened:** User noticed inline code in post bodies
+  (e.g. `cmake -B build`, `cmake --build build --config Release`
+  on the llama.cpp post) was not getting enough attention and
+  asked to highlight it without losing the clean UI. Tried a
+  green chip style on `.prose p code` (green-tinted background,
+  green border, semibold). User then said "undo it" — reverted
+  to the original subtle chip (`#faf9f6` background, `#dfdbd0`
+  border, weight 400).
+- **Files changed:** `src/styles/global.css` (tried, then
+  reverted — net zero).
+- **Verified:** computed style on `cmake -B build` back to
+  `rgb(250, 249, 246)` / `rgb(223, 219, 208)` / weight 400.

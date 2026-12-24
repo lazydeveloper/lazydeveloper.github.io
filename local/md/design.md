@@ -88,6 +88,39 @@
 - Named "Commands", not "Install": posts may list run commands, not just
   installs, and nothing is downloaded from the site.
 
+## G-008 No highlights in post bodies
+
+- Post bodies render plain: no `<mark>` highlights, even though topic
+  detection still runs (A-003). The yellow first-mention highlights
+  were removed 2026-12-23 — they interrupted reading and made the
+  prose look auto-generated. Topics surface only in the sidebar
+  "Topics · auto-tagged" panel and the Related panel.
+- A post with no matching topic (e.g. the Rattle post) shows no
+  Topics panel at all.
+
+## G-009 Post-body meta row and Like/Love box
+
+- Journal and research detail pages open with a `.post-meta-row`:
+  the green shield Published pill (`.post-meta`, "Published
+  <date> · <minutes> min read") on the left and the Like/Love
+  reaction box (`.post-stats`) on the right. The same reaction
+  box repeats at the end of the post body (`.post-end`,
+  right-aligned). Both instances are the `ReactionBox.astro`
+  component; the `Base.astro` script groups buttons by kind so
+  the two boxes share one counter state and stay in sync.
+- The two boxes share one height (24.33px): same padding
+  (`4px 10px`), radius (6px), `line-height: 1`, and 15px icons.
+  Reaction counts get a 1px downward nudge — digit ink sits on
+  the baseline, above the em-box center the icon aligns to.
+- Reactions are icon-only (thumbs-up / heart) with counts; no
+  "Like"/"Love" text labels, and no view counter (removed —
+  it spoiled the simplicity). The box stays horizontal; a
+  vertical variant was tried and reverted.
+- Counting: Abacus (`shivadev-v3/<kind>-<slug>`) increments
+  only, so each browser hits the server at most once per page
+  (`counted-v3-*` localStorage flag); unliking/re-liking only
+  adjusts the display. See S-038, S-040.
+
 ## G-005 Stats ribbon
 
 - The count strip directly under the hero band is the **stats ribbon**

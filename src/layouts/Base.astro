@@ -1,7 +1,16 @@
 ---
 // Page chrome shared by every page: dark topbar with brand, universal search
 // and nav, footer, and the small vanilla script that drives search, topic
-// filtering, table sorting, copy buttons and the clock.
+// filtering, table sorting and copy buttons.
+import '@fontsource/open-sans/latin-400.css';
+import '@fontsource/open-sans/latin-400-italic.css';
+import '@fontsource/open-sans/latin-600.css';
+import '@fontsource/open-sans/latin-700.css';
+import '@fontsource/open-sans/latin-800.css';
+import '@fontsource/fantasque-sans-mono/latin-400.css';
+import '@fontsource/fantasque-sans-mono/latin-400-italic.css';
+import '@fontsource/fantasque-sans-mono/latin-700.css';
+import '@fontsource/fantasque-sans-mono/latin-700-italic.css';
 import '../styles/global.css';
 import HeroBand from '../components/HeroBand.astro';
 import { getSite } from '../lib/content';
@@ -26,8 +35,8 @@ const nav = [
 	{ href: '/journal/', label: 'Journal' },
 	{ href: '/research/', label: 'Research' },
 	{ href: '/benchmarks/', label: 'Benchmarks' },
+	{ href: '/tools/', label: 'Tools' },
 	{ href: '/projects/', label: 'Projects' },
-	{ href: '/tools/', label: 'Apps' },
 ];
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.label]));
@@ -57,11 +66,7 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 		<header class="topbar">
 			<div class="topbar-inner">
 				<a class="topbar-brand" href="/">
-					<span class="brand-mark" aria-hidden="true"></span>
-					<span class="brand-text">
-						<span class="brand-word">{profile.name}</span>
-						<span class="clock" id="clock" aria-hidden="true">--:--:--</span>
-					</span>
+					<span class="brand-word">{profile.name}</span>
 				</a>
 				<form class="topbar-search" role="search" onsubmit="return false">
 					<input type="search" id="q" placeholder="Search everything…  ( / )" aria-label="Search" />
@@ -99,7 +104,7 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 				<span>
 					<a href="/rss.xml">RSS</a> · <a href="/sitemap-index.xml">sitemap</a> · <a href="/topics/">topics</a>
 				</span>
-				<span>no trackers · built with Astro</span>
+				<span>no analytics · counts only · built with Astro</span>
 			</div>
 		</footer>
 
@@ -109,26 +114,166 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 				const $ = (selector, root = document) => root.querySelector(selector);
 				const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-				// Live clock, New York time, 24-hour format.
-				const clock = $('#clock');
-				const tick = () =>
-					(clock.textContent = new Date().toLocaleTimeString('en-GB', {
-						timeZone: 'America/New_York',
-						hour: '2-digit',
-						minute: '2-digit',
-						second: '2-digit',
-						hour12: false,
-					}));
-				tick();
-				setInterval(tick, 1000);
+				// Code blocks: line-number gutter on multi-line blocks
+				// (single-line commands stay clean) plus a copy button
+				// on every block. Text is captured before the gutter is
+				// added so the numbers never get copied.
+				$$('.prose pre').forEach((pre) => {
+					const text = pre.textContent.replace(/\n$/, '');
+					const lines = text.split('\n').length;
+					if (lines >= 2) {
+						const gutter = document.createElement('span');
+						gutter.className = 'code-lines';
+						gutter.setAttribute('aria-hidden', 'true');
+						gutter.textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
+						pre.classList.add('has-lines');
+						pre.prepend(gutter);
+					}
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.className = 'code-copy';
+					button.dataset.copy = text;
+					button.setAttribute('aria-label', 'Copy code');
+					button.title = 'Copy code';
+					button.innerHTML =
+						'<svg class="cmd-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>';
+					pre.append(button);
+				});
 
-				// Copy buttons on install commands.
+				// Like / Love: toggle buttons, one reaction per browser
+				// per page. The server counter only increments (no
+				// keyless decrement API), so each browser hits it at
+				// most once per page; unliking and re-liking only
+				// adjust the displayed count locally. The server
+				// total therefore stays stable across toggles. A page
+				// may render the box twice (top and end of the post);
+				// buttons are grouped by kind so both stay in sync
+				// from a single fetch / hit.
+				const reactGroups = new Map();
+				$$('.post-react').forEach((button) => {
+					const kind = button.dataset.react;
+					if (!reactGroups.has(kind)) reactGroups.set(kind, []);
+					reactGroups.get(kind).push(button);
+				});
+				reactGroups.forEach((buttons, kind) => {
+					const first = buttons[0];
+					const name = (first.dataset.reactPath || '/')
+						.replace(/^\/+|\/+$/g, '')
+						.replace(/[^a-zA-Z0-9]+/g, '-')
+						.replace(/^-+|-+$/g, '') || 'home';
+					const key = `${kind}-${name}`;
+					const flag = `reacted-v3-${key}`;
+					const countedFlag = `counted-v3-${key}`;
+					const countEls = buttons.map((b) => $('.post-react-count', b));
+					const setCount = (value) => {
+						countEls.forEach((el) => {
+							if (el) el.textContent = value.toLocaleString('en-US');
+						});
+					};
+					const currentCount = () => {
+						const parsed = parseInt(
+							(countEls[0]?.textContent || '').replace(/,/g, ''),
+							10,
+						);
+						return Number.isNaN(parsed) ? 0 : parsed;
+					};
+					const get = (k) => {
+						try {
+							return localStorage.getItem(k);
+						} catch {
+							return null;
+						}
+					};
+					const set = (k, v) => {
+						try {
+							localStorage.setItem(k, v);
+						} catch {}
+					};
+					// '1' = currently liked, '0' = liked then withdrew
+					// (server total still includes the old like), absent
+					// = never reacted. countedFlag marks that this
+					// browser's like is already in the server total.
+					const readState = () => get(flag) === '1';
+					const withdrew = () => get(flag) === '0';
+					const counted = () => get(countedFlag) === '1';
+					const applyState = (active) => {
+						buttons.forEach((b) => {
+							b.classList.toggle('active', active);
+							b.setAttribute('aria-pressed', String(active));
+						});
+					};
+					const pop = (button) => {
+						button.classList.remove('pop');
+						void button.offsetWidth;
+						button.classList.add('pop');
+					};
+					// Migrate state saved by the previous version,
+					// which hit the server on every like.
+					if (get(flag) !== null && !counted()) set(countedFlag, '1');
+					let active = readState();
+					applyState(active);
+					fetch(`https://abacus.jasoncameron.dev/get/shivadev-v3/${key}`)
+						.then((res) => {
+							if (res.status === 404) return { value: 0 };
+							if (!res.ok) throw new Error(`counter ${res.status}`);
+							return res.json();
+						})
+						.then((data) => {
+							if (typeof data.value === 'number') {
+								setCount(Math.max(0, data.value - (withdrew() ? 1 : 0)));
+							}
+						})
+						.catch(() => {});
+					buttons.forEach((button) => {
+						button.addEventListener('click', () => {
+							active = !active;
+							applyState(active);
+							set(flag, active ? '1' : '0');
+							pop(button);
+							if (active) {
+								if (counted()) {
+									// Already counted once: just restore
+									// the display, don't hit the server.
+									setCount(currentCount() + 1);
+								} else {
+									fetch(`https://abacus.jasoncameron.dev/hit/shivadev-v3/${key}`)
+										.then((res) => res.json())
+										.then((data) => {
+											if (typeof data.value === 'number') {
+												set(countedFlag, '1');
+												setCount(data.value);
+											} else {
+												setCount(currentCount() + 1);
+											}
+										})
+										.catch(() => setCount(currentCount() + 1));
+								}
+							} else {
+								setCount(Math.max(0, currentCount() - 1));
+							}
+						});
+					});
+				});
+
+				// Copy buttons on install commands. Icon buttons swap to a
+				// check mark; text buttons show "✓ copied".
 				document.addEventListener('click', (event) => {
 					const button = event.target.closest('[data-copy]');
 					if (!button || !navigator.clipboard) return;
 					navigator.clipboard.writeText(button.dataset.copy).then(() => {
-						button.textContent = '✓ copied';
-						setTimeout(() => (button.textContent = 'copy'), 1200);
+						const icon = button.querySelector('svg');
+						if (icon) {
+							const original = icon.outerHTML;
+							icon.outerHTML =
+								'<svg class="cmd-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+							setTimeout(() => {
+								const check = button.querySelector('svg');
+								if (check) check.outerHTML = original;
+							}, 1200);
+						} else {
+							button.textContent = '✓ copied';
+							setTimeout(() => (button.textContent = 'copy'), 1200);
+						}
 					});
 				});
 
@@ -155,8 +300,8 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 					applyFilter();
 				}
 
-				// Topic filter: clicking a topic chip or an auto-tag highlights the
-				// items that share the topic and dims the rest. Nothing navigates.
+				// Topic filter: clicking a topic chip highlights the items that
+				// share the topic and dims the rest. Nothing navigates.
 				const labels = JSON.parse($('#topic-labels').textContent);
 				const banner = $('#topic-banner');
 				const bannerInner = $('.topic-banner-inner', banner);

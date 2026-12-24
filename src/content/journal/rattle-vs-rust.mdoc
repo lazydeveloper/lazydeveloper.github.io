@@ -1,0 +1,39 @@
+---
+title: Rattle vs Rust — what does the proof actually buy you?
+date: 2026-12-23
+draft: false
+excerpt: "Rust already guarantees memory safety. Rattle wants to guarantee behaviour. After installing both, here is where each one wins and where each one falls over."
+topics: []
+commands:
+  - label: "Install Rattle on Windows"
+    command: "irm https://rattle-foundation.github.io/install.ps1 | iex"
+  - label: "Install Rust"
+    command: "winget install Rustlang.Rustup"
+---
+People keep asking me the same question about Rattle: is it just Rust with extra steps? I installed both, wrote the same small program in each, and here is my honest take. Short version: they solve different problems, and Rattle's problem is harder.
+
+## What Rust guarantees
+
+Rust's borrow checker guarantees memory safety. No use-after-free, no data races, no null pointer dereferences — enforced by the compiler, at zero runtime cost. That is a huge deal, and it is why I reach for Rust when I need something fast and safe.
+
+What Rust does not guarantee is that your function does what you meant. A Rust function can return the wrong number, write to the wrong buffer, or loop forever, and the compiler will happily let it. The type system catches shape errors, not logic errors.
+
+## What Rattle adds
+
+Rattle keeps the Rust-like syntax and adds contracts. You write down what a function requires and what it ensures, and the compiler tries to prove those claims against a formal model of the hardware. If the proof fails, the build fails.
+
+That is the part I cannot do in Rust without bolting on a separate verifier. And it is also the part that is still shaky. The frontend of the compiler is trusted, not verified. There are known soundness holes. The proof side only works on Linux x86-64. I ran programs on Windows and proved nothing, because proving needs Linux.
+
+## The practical difference
+
+In Rust, I write code, run tests, and ship. The safety story is strong and the ecosystem is enormous — crates, tooling, documentation, people who have hit every bug I will hit.
+
+In Rattle, I write code, state contracts, and wait for the prover. The ecosystem is a handful of volunteer-maintained packages. The language is a research preview. If I need something working this week, Rattle is not the answer.
+
+## So which one is better?
+
+For real work today: Rust, and it is not close. For the question "can a compiler prove my code correct instead of just running it?": Rattle is the only serious attempt I know of, and it is worth watching.
+
+I am keeping both installed. Rust for the things I ship, Rattle for the evenings when I want to see how far the proof idea goes. My first post on Rattle covers the install; this one is the comparison. If you want to try it yourself, the tool page has the one-line installer:
+
+{% tool-card id="rattle" /%}

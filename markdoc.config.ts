@@ -1,16 +1,10 @@
-import { component, defineMarkdocConfig, Markdoc, nodes } from '@astrojs/markdoc/config';
-import { findTopicMatches } from './src/lib/topics';
+import { component, defineMarkdocConfig } from '@astrojs/markdoc/config';
 
-// Auto-tagging: wrap the first mention of each topic in a <mark>, at build
-// time. Marks are never links; the page script turns a click into a filter.
-// Text inside links and headings is left alone, and inline/fenced code is a
-// different node type, so it is never touched.
-const plainChildren = (tag: string) => ({
-	transform(node: any, config: any) {
-		const inner = { ...config, variables: { ...config.variables, noAutotag: true } };
-		return new Markdoc.Tag(tag, node.transformAttributes(config), node.transformChildren(inner));
-	},
-});
+// Topic detection still runs at build time (src/lib/topics.ts) and feeds
+// the sidebar Topics panel, Related panel and /topics/ pages — but post
+// bodies are rendered plain: no <mark> highlights in the prose. The
+// highlight transform was removed 2026-12-23; re-add a `text` node
+// transform using findTopicMatches() to bring it back.
 
 export default defineMarkdocConfig({
 	tags: {
@@ -25,35 +19,6 @@ export default defineMarkdocConfig({
 			render: component('./src/components/ToolCard.astro'),
 			selfClosing: true,
 			attributes: { id: { type: String, required: true } },
-		},
-	},
-	nodes: {
-		link: { ...nodes.link, ...plainChildren('a') },
-		text: {
-			...nodes.text,
-			transform(node: any, config: any) {
-				const content: string = node.attributes.content;
-				if (!config.variables || config.variables.noAutotag) return content;
-				// `seen` lives on the per-document variables object, so each topic
-				// is marked once per document.
-				const seen: Set<string> = (config.variables.autotagSeen ??= new Set());
-				const matches = findTopicMatches(content, seen);
-				if (matches.length === 0) return content;
-				const parts: any[] = [];
-				let cursor = 0;
-				for (const match of matches) {
-					seen.add(match.key);
-					if (match.start > cursor) parts.push(content.slice(cursor, match.start));
-					parts.push(
-						new Markdoc.Tag('mark', { class: 'autotag', 'data-topic': match.key }, [
-							content.slice(match.start, match.end),
-						]),
-					);
-					cursor = match.end;
-				}
-				if (cursor < content.length) parts.push(content.slice(cursor));
-				return parts;
-			},
 		},
 	},
 });

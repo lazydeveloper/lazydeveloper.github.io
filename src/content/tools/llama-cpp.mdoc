@@ -1,0 +1,41 @@
+---
+title: llama.cpp
+summary: LLM inference in C/C++ on CPU and GPU. Runs GGUF models locally, with a chat CLI and an OpenAI-compatible server.
+kind: tool
+status: active
+version: b13171
+language: C++
+install: irm https://llama.app/install.ps1 | iex
+repo: https://github.com/ggml-org/llama.cpp
+date: 2026-12-23
+topics: []
+draft: false
+---
+llama.cpp is the tool that made running language models on a home machine normal. It is a C/C++ inference engine built on the ggml library, MIT licensed, and it runs on CPUs and on most GPUs — CUDA, Metal, Vulkan, HIP. If you have run a model locally in the last two years, there is a good chance llama.cpp was underneath it.
+
+Models must be in GGUF format. Thousands of GGUF models are on Hugging Face, and the CLI can download one directly with `-hf`.
+
+## Install
+
+On Windows:
+
+```powershell
+irm https://llama.app/install.ps1 | iex
+```
+
+On Linux and macOS:
+
+```bash
+curl -LsSf https://llama.app/install.sh | sh
+```
+
+Package managers work too: `winget install llama.cpp` on Windows, `brew install llama.cpp` on macOS, or prebuilt binaries from the GitHub releases page. Building from source is three commands: clone, `cmake -B build`, `cmake --build build --config Release`.
+
+## Run a model
+
+```bash
+llama cli -hf ggml-org/Qwen3.5-0.8B-GGUF
+llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF
+```
+
+The first opens a chat. The second starts an OpenAI-compatible API server. The older `llama-server` binary still works if you have it.

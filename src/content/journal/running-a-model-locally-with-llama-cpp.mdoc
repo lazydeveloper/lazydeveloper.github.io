@@ -1,0 +1,59 @@
+---
+title: Running a model locally with llama.cpp, from zero
+date: 2026-12-23
+draft: false
+excerpt: "Install llama.cpp, download a GGUF model, chat with it, then serve it over HTTP. The whole thing took me about ten minutes on Windows."
+topics: []
+commands:
+  - label: "Install llama.cpp on Windows"
+    command: "irm https://llama.app/install.ps1 | iex"
+  - label: "Chat with a small model"
+    command: "llama cli -hf ggml-org/Qwen3.5-0.8B-GGUF"
+  - label: "Serve it over HTTP"
+    command: "llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF"
+---
+Two years ago, running a language model on your own machine meant renting a GPU server or reading a research paper. Today it means one install command and a chat window. llama.cpp did most of that work, so here is the exact path I took to get a model running on my Windows box, with nothing hidden.
+
+## Install
+
+On Windows, one PowerShell line:
+
+```powershell
+irm https://llama.app/install.ps1 | iex
+```
+
+On Linux or macOS:
+
+```bash
+curl -LsSf https://llama.app/install.sh | sh
+```
+
+If you prefer package managers: `winget install llama.cpp` on Windows, `brew install llama.cpp` on macOS. Prebuilt binaries are on the GitHub releases page if you want to skip the installer entirely. Building from source is clone, `cmake -B build`, `cmake --build build --config Release` — I have done it, but the installer is faster and I could not tell the difference.
+
+## The model format: GGUF
+
+llama.cpp only runs GGUF models. That sounds restrictive until you see Hugging Face: thousands of models are published in GGUF, and the CLI can download one directly with `-hf`. You do not need to manage model files by hand unless you want to.
+
+## Chat with it
+
+```bash
+llama cli -hf ggml-org/Qwen3.5-0.8B-GGUF
+```
+
+That downloads a small Qwen model and opens a chat. It is tiny on purpose — good for checking the install, not for real work. Swap in a bigger model and the same command works.
+
+## Serve it over HTTP
+
+```bash
+llama serve -hf ggml-org/Qwen3.5-0.8B-GGUF
+```
+
+This starts an OpenAI-compatible API server. Point any OpenAI client at it and it just works. This is the part that matters for real projects: your app talks to a local model exactly like it would talk to a hosted one, except the requests never leave the machine.
+
+## What I actually use it for
+
+Mostly benchmarking. I run the same prompts through different models and quants and record tokens per second and time to first token. The records on this site come from runs like these. The tool page has the install details if you want them without the story:
+
+{% tool-card id="llama-cpp" /%}
+
+One thing to know before you go further: llama.cpp is a general engine. It runs on CPUs and most GPUs, which makes it the safe default. There are specialists — Basalt is one — that trade that generality for speed on specific hardware. I wrote about that trade in the comparison post. For now, get llama.cpp running. Everything else builds on it.

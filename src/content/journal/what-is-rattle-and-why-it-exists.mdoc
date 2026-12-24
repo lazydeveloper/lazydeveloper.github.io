@@ -1,0 +1,56 @@
+---
+title: What is Rattle, and why does it exist?
+date: 2026-12-23
+draft: false
+excerpt: "A language that tries to prove your code correct instead of just running it. I installed it, ran a hello world, and hit the limits fast."
+topics: []
+commands:
+  - label: "Install Rattle on Windows"
+    command: "irm https://rattle-foundation.github.io/install.ps1 | iex"
+  - label: "Create a new project"
+    command: "cargo-rattle new hello"
+---
+I first heard about Rattle from maraca.dev, the registry site I keep coming back to. The pitch sounded too good to ignore: a programming language that does not just run your code, but checks that it keeps the promises you wrote down. So I installed it and spent an evening with it. This is what I found.
+
+## The idea in one paragraph
+
+Rattle is a Rust-like systems language. The twist is that functions carry contracts — `requires` and `ensures` clauses that say what must be true before and after the function runs. The compiler checks those contracts against a formal model of x86-64 hardware and the Linux kernel. In theory, if the proof passes, the code does what you said it does, down to the machine code. There is a companion proof assistant called AnTT for the harder parts.
+
+That is a genuinely different idea from what most languages do. Rust proves memory safety by construction. Rattle wants to prove behaviour.
+
+## Who made it, and what happened next
+
+Anthropic started Rattle as a research preview. The people behind it — Sujay Jayakar, Ben Driscoll and Rohan Yadav — published it openly, and then stopped maintaining it. The original repo says so plainly: research preview, not maintained, not security audited.
+
+A group of volunteers calling themselves the Rattle Foundation picked up the Apache-2.0 code and started shipping prebuilt packages. That is the version you can actually install today. It is not affiliated with Anthropic, and it is still a preview. I want to be clear about that, because a lot of the writing online makes it sound more settled than it is.
+
+## Installing it
+
+There is no macOS compiler yet, so I used Windows. One PowerShell line:
+
+```powershell
+irm https://rattle-foundation.github.io/install.ps1 | iex
+```
+
+Then:
+
+```bash
+cargo-rattle new hello && cd hello
+cargo-rattle run
+```
+
+`run` works. `prove` — the part that checks the contracts — needs Linux, so on Windows I could only run programs, not verify them. On Linux both work. The full details are on the tool page:
+
+{% tool-card id="rattle" /%}
+
+## Why it exists
+
+The honest answer is that systems code is where bugs hurt most. A wrong pointer in a web app is a crash. A wrong pointer in a kernel driver or a crypto library is a security hole. Rattle is an attempt to make the compiler catch those before they ship, by making you state what the code should do and then checking it.
+
+Whether it works in practice is still an open question. The frontend is trusted rather than verified, there are known soundness holes, and nobody has audited it. But as an experiment it is one of the more interesting things I have installed this year.
+
+## Where I am going with it
+
+I am not going to rewrite anything in Rattle. I am going to keep it around, run small examples, and see if the proof story holds up when I push on it. My next post compares it with Rust, because that is the language it is most often measured against — and because I have actually shipped code in Rust, so I know what I am comparing.
+
+If you want the install details without the story, the tool page has them. If you want the story, keep reading the Journal.

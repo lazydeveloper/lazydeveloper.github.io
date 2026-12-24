@@ -1,0 +1,30 @@
+---
+title: NVIDIA is opening its models — Cosmos 3 and the Nemotron announcement
+date: 2026-12-23
+draft: false
+excerpt: "Jensen Huang announced Cosmos 3 as open in May. In December, NVIDIA said more open models are coming. Here is what is confirmed, and what is not."
+topics: []
+---
+I have been running open models locally for a while now, and I keep noticing the same thing: the models I actually use — Qwen, Llama, Mistral, Phi — come from Meta, Alibaba, Mistral and Microsoft. NVIDIA, the company that sells the GPUs I run them on, mostly kept its own models closed. That is starting to change, and I want to write down what is actually confirmed, because the headlines blur it together.
+
+## Cosmos 3: the confirmed one
+
+At GTC Taipei in May 2026, Jensen Huang announced Cosmos 3 as an open, frontier family of world foundation models for physical AI — text, image, video, audio and action. Three sizes: Super at 64B, Nano at 16B, and Edge at 4B, which was coming soon at launch.
+
+The license is OpenMDW 1.1, from the Linux Foundation. The models are on Hugging Face under the NVIDIA Cosmos 3 collection, and the code is on GitHub. This one is real, downloadable, and open. I have not run it yet — 64B is a lot for my 24 GB card — but Nano at 16B is within reach, and I will try it when I get a quiet weekend.
+
+## The December announcement: more coming
+
+On December 1, 2026, NVIDIA announced a wave of open models at GTC Washington. Nemotron 4 Super was promised for early 2027. Nemotron 3.5 Decision, an 8B model, was planned for mid-December. CodonFM 5B was already available. GR00T 2 and Alpamayo 2 Edge were coming soon.
+
+Two things to be careful about here. First, the quote in that release was from Kari Briski, NVIDIA's VP of open models — not from Huang. Second, I could not verify the licenses for the Nemotron models from the model cards, so I am not going to state one. If you see a post claiming a specific license for Nemotron 4, check the Hugging Face model card yourself before believing it.
+
+## Why I care
+
+Open models are the only reason this site exists. I can run Qwen on my own GPU, measure it, and write about it without sending a single prompt to a server. If NVIDIA's models are genuinely open — weights, license, no strings — then the biggest GPU company in the world is joining the same ecosystem, and that changes what local inference can do.
+
+But "open" has to mean something. A model with weights on Hugging Face and a restrictive license is not the same as an open model. I will judge Cosmos 3 and Nemotron by the license and by whether I can actually run them, not by the press release.
+
+## What I will do next
+
+Download Cosmos 3 Nano, run it through llama.cpp, and record what it does on my hardware. If Nemotron 3.5 Decision lands in mid-December as promised, that goes on the list too. The results will go in the Journal and the Benchmarks, like everything else here.

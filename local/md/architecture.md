@@ -60,12 +60,26 @@ filed members (2 journal, 1 research, 5 benchmarks) in its timeline.
 
 ## A-003 Build-time auto-tagging, no DOM scanning
 
-- Fixed topic taxonomy in one place (`src/lib/topics.ts`).
-- Topics detected from title + summary + body at build time; rendered as
-  `<mark>` highlights, **never hyperlinks** — clicking filters/highlights.
-- Only internal content is scanned; links and `<code>` are never rewritten.
-- Relationships come from three sources: explicit relationship fields, shared
-  topics, project membership.
+- **Taxonomy:** fixed list in one place (`src/lib/topics.ts`, `TOPICS` —
+  16 topics, each a key, a label, and regex `patterns`). To add a topic,
+  add one entry there; keep patterns specific (a bare "local" matches
+  everything and makes the topic useless).
+- **Detection:** `detectTopics(text)` / `mergeTopics(explicit, text)` run
+  at build time over title + summary + body. Hand-picked topics (Keystatic
+  `topics:`) come first, detected ones are merged in, deduped, unknown
+  keys dropped. `src/lib/content.ts` applies this to every item, so the
+  sidebar "Topics · auto-tagged" panel, the Related panel, and the
+  `/topics/` pages all read the same merged set.
+- **No in-body highlights:** post bodies render plain. The Markdoc
+  `text` transform that wrapped first mentions in `<mark>` was removed
+  2026-12-23 (it interrupted reading and made prose look generated);
+  detection still runs and feeds the panels above. The `Base.astro`
+  script turns a sidebar chip click into the topic filter (highlight
+  matching `[data-item]`s, dim the rest, show the topic banner).
+- **No DOM scanning:** everything above happens at build time; the
+  client script only toggles classes on click.
+- **Relationships come from three sources:** explicit relationship
+  fields, shared topics, project membership.
 
 ## A-004 Links are declared once, shown in both directions
 
