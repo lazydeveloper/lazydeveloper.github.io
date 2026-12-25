@@ -5,9 +5,17 @@ import { countTopics, getItems } from '../../lib/content';
 import { topicLabel } from '../../lib/topics';
 
 const topics = countTopics(await getItems());
+const description = 'Every topic on the site, detected automatically from the content.';
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	name: 'Topics',
+	description: description,
+	url: new URL(Astro.url.pathname, Astro.site).toString(),
+};
 ---
 
-<Base title="Topics" description="Every topic on the site, detected automatically from the content.">
+<Base title="Topics" description={description} jsonLd={jsonLd}>
 	<div class="layout layout-page" style="grid-template-columns:minmax(0,1fr)">
 		<Panel title="Topics" tag="auto-generated from the content">
 			{
