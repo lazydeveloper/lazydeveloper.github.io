@@ -15,9 +15,16 @@ for (const entry of entries) {
 const topics = [...topicCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const draftCount = entries.filter((entry) => entry.data.draft).length;
 const intro = 'Narrative: opinions, tutorials and diaries. Entries link to research and benchmarks instead of repeating their data.';
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	name: 'Journal',
+	description: intro,
+	url: new URL(Astro.url.pathname, Astro.site).toString(),
+};
 ---
 
-<Base title="Journal" description={intro} hero={false}>
+<Base title="Journal" description={intro} hero={false} jsonLd={jsonLd}>
 	<div class="dir-page">
 		<div class="container">
 			<header class="dir-header">

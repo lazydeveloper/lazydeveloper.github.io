@@ -22,14 +22,28 @@ interface Props {
 	/** Show the default intro hero band. Pages with their own hero pass false. */
 	hero?: boolean;
 	/** Structured data (JSON-LD) for search engines, for example Article. */
-	jsonLd?: Record<string, unknown>;
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+	/** Open Graph type: "article" on entry pages. */
+	ogType?: 'website' | 'article';
+	/** Publication date, emitted as article:published_time on entry pages. */
+	published?: Date;
+	/** Keep the page out of search results (the 404 page). */
+	noindex?: boolean;
 }
 
-const { title, description, hero = true, jsonLd } = Astro.props;
+const { title, description, hero = true, jsonLd, ogType = 'website', published, noindex = false } = Astro.props;
 const { profile } = await getSite();
 const tagline = profile.tagline ?? 'AI research, benchmarks and tools';
-const pageTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ${tagline}`;
+// Search results cut titles at about 60 characters, so a long title drops
+// the site-name suffix. The visible heading is never shortened.
+const suffixed = `${title} · ${profile.name}`;
+const pageTitle = title ? (suffixed.length > 60 ? title : suffixed) : `${profile.name} — ${tagline}`;
 const pageDescription = description ?? profile.bio ?? tagline;
+// Search engines cut descriptions at about 160 characters; clip at a word
+// boundary for the meta tag only. Nothing visible uses this.
+const metaDescription =
+	pageDescription.length > 160 ? `${pageDescription.slice(0, 157).replace(/\s+\S*$/, '').replace(/[\s,;:—-]+$/, '')}…` : pageDescription;
+const shareImage = new URL('/og-image.png', Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 
@@ -50,18 +64,36 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<title>{pageTitle}</title>
-		<meta name="description" content={pageDescription} />
-		<link rel="canonical" href={canonical} />
+		<meta name="description" content={metaDescription} />
+		{
+			noindex ? (
+				<meta name="robots" content="noindex" />
+			) : (
+				<>
+					<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+					<link rel="canonical" href={canonical} />
+				</>
+			)
+		}
 		<link rel="icon" href="/favicon.ico" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="manifest" href="/site.webmanifest" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="alternate" type="application/rss+xml" title={profile.name} href="/rss.xml" />
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:site_name" content={profile.name} />
+		<meta property="og:locale" content="en_US" />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:title" content={title ?? profile.name} />
-		<meta property="og:description" content={pageDescription} />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:description" content={metaDescription} />
+		<meta property="og:image" content={shareImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		{ogType === 'article' && published && <meta property="article:published_time" content={published.toISOString()} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title ?? profile.name} />
+		<meta name="twitter:description" content={metaDescription} />
+		<meta name="twitter:image" content={shareImage} />
 		<meta name="generator" content={Astro.generator} />
 		{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 	</head>

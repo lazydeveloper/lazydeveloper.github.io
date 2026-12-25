@@ -9,6 +9,7 @@ export async function GET(context) {
 		title: profile.name,
 		description: profile.bio ?? profile.tagline ?? '',
 		site: context.site,
+		customData: '<language>en</language>',
 		items: items.map((item) => ({
 			title: item.title,
 			description: item.summary,

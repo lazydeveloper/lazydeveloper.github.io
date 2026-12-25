@@ -11,4 +11,9 @@ const { key } = Astro.params;
 const items = (await getItems()).filter((item) => item.topics.includes(key));
 ---
 
-<List title={`Topic: ${topicLabel(key)}`} intro="Everything connected to this topic, newest first." items={items} />
+<List
+	title={`Topic: ${topicLabel(key)}`}
+	intro="Everything connected to this topic, newest first."
+	description={`Journal posts, research notes, benchmarks and tools about ${topicLabel(key)}: ${items.length} ${items.length === 1 ? 'item' : 'items'}, newest first.`}
+	items={items}
+/>

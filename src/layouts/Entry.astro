@@ -30,18 +30,39 @@ interface Props {
 
 const { item, section, ver, date, minutes, pills = [], commands = [] } = Astro.props;
 const connected = related(item, await getItems());
-const jsonLd = {
-	'@context': 'https://schema.org',
-	'@type': 'Article',
-	headline: item.title,
-	description: item.summary || undefined,
-	datePublished: date?.toISOString(),
-	url: new URL(item.url, Astro.site).toString(),
-	author: { '@type': 'Person', name: 'Shiva', url: Astro.site?.toString() },
-};
+const pageUrl = new URL(item.url, Astro.site).toString();
+const siteUrl = Astro.site?.toString();
+const sectionUrl = new URL(`/${KIND_PATH[item.kind]}/`, Astro.site).toString();
+const author = { '@type': 'Person', name: 'Siva Inampudi', alternateName: 'Shiva', url: siteUrl };
+// item.date is set for every kind (run date for benchmarks, start date for
+// projects), so every entry page gets a publication date.
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'Article',
+		headline: item.title,
+		description: item.summary || undefined,
+		datePublished: item.date.toISOString(),
+		dateModified: item.date.toISOString(),
+		url: pageUrl,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+		image: new URL('/og-image.png', Astro.site).toString(),
+		author,
+		publisher: author,
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: [
+			{ '@type': 'ListItem', position: 1, name: 'Shiva', item: siteUrl },
+			{ '@type': 'ListItem', position: 2, name: section, item: sectionUrl },
+			{ '@type': 'ListItem', position: 3, name: item.title, item: pageUrl },
+		],
+	},
+];
 ---
 
-<Base title={item.title} description={item.summary || undefined} hero={false} jsonLd={jsonLd}>
+<Base title={item.title} description={item.summary || undefined} hero={false} jsonLd={jsonLd} ogType="article" published={item.date}>
 	<div class="pkg-banner" slot="banner">
 		<div class="pkg-banner-inner">
 			<div class="pkg-banner-left">
