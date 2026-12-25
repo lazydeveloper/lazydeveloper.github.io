@@ -1051,7 +1051,7 @@ main {
 	min-width: 0;
 	overflow: hidden;
 }
-.panel > h2 {
+.panel > :is(h1, h2) {
 	font-family: var(--sans);
 	font-size: 17px;
 	font-weight: 700;
@@ -1066,7 +1066,7 @@ main {
 	align-items: baseline;
 	gap: 2px 10px;
 }
-.panel > h2 .tag {
+.panel > :is(h1, h2) .tag {
 	font-weight: 600;
 	font-size: 13px;
 	color: var(--ink-muted);
