@@ -55,6 +55,10 @@ const nav = [
 	{ href: '/projects/', label: 'Projects' },
 ];
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// Mobile bottom bar: Home, Journal, Search, More. The sections that are not
+// tabs of their own live in the sheet that More opens.
+const moreNav = nav.filter((link) => link.href !== '/journal/');
+const moreCurrent = moreNav.some((link) => isCurrent(link.href));
 const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.label]));
 ---
 
@@ -96,6 +100,23 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 		<meta name="twitter:image" content={shareImage} />
 		<meta name="generator" content={Astro.generator} />
 		{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+		<!-- Without JavaScript the bottom bar's Search and More buttons cannot work, so on mobile show the search field and section nav in the topbar and drop the bottom bar. -->
+		<noscript>
+			<style>
+				@media (max-width: 900px) {
+					.topbar-nav,
+					.topbar-search {
+						display: flex !important;
+					}
+					.tabbar {
+						display: none !important;
+					}
+					body {
+						padding-bottom: 0 !important;
+					}
+				}
+			</style>
+		</noscript>
 	</head>
 	<body>
 		<header class="topbar">
@@ -103,11 +124,18 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 				<a class="topbar-brand" href="/">
 					<span class="brand-word">{profile.name}</span>
 				</a>
-				<form class="topbar-search" role="search" onsubmit="return false">
+				<form class="topbar-search" id="topbar-search" role="search" onsubmit="return false">
 					<input type="search" id="q" placeholder="Search everything…  ( / )" aria-label="Search" />
-					<button type="submit">Search</button>
+					<!-- Desktop shows the word; mobile swaps it for the magnifier icon (CSS). -->
+					<button type="submit" aria-label="Search">
+						<span class="topbar-search-text">Search</span>
+						<svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+							<circle cx="11" cy="11" r="7" />
+							<path d="m20 20-3.8-3.8" />
+						</svg>
+					</button>
 				</form>
-				<nav class="topbar-nav" aria-label="Sections">
+				<nav class="topbar-nav" id="topbar-nav" aria-label="Sections">
 					{nav.map((link) => <a class="topbar-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>)}
 				</nav>
 			</div>
@@ -143,11 +171,84 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 			</div>
 		</footer>
 
+		<!-- Mobile only (CSS): fixed bottom bar with Home, Journal, Search and More. Search opens the field in the topbar; More opens the sheet with the other sections. -->
+		<div class="tabsheet-backdrop" hidden></div>
+		<nav class="tabsheet" id="tabsheet" aria-label="More sections" hidden>
+			{moreNav.map((link) => <a class="tabsheet-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>)}
+		</nav>
+		<nav class="tabbar" aria-label="Quick menu">
+			<a class="tabbar-item" href="/" aria-current={isCurrent('/') ? 'page' : undefined}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M3 11 12 3l9 8" />
+					<path d="M5 9.5V21h14V9.5" />
+				</svg>
+				<span>Home</span>
+			</a>
+			<a class="tabbar-item" href="/journal/" aria-current={isCurrent('/journal/') ? 'page' : undefined}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M6 3h12v18H6z" />
+					<path d="M9 8h6M9 12h6M9 16h4" />
+				</svg>
+				<span>Journal</span>
+			</a>
+			<button type="button" class="tabbar-item tabbar-search" aria-expanded="false" aria-controls="topbar-search">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<circle cx="11" cy="11" r="7" />
+					<path d="m20 20-3.8-3.8" />
+				</svg>
+				<span>Search</span>
+			</button>
+			<button type="button" class="tabbar-item tabbar-more" aria-expanded="false" aria-controls="tabsheet" data-current={moreCurrent ? 'true' : undefined}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<path d="M4 6h16M4 12h16M4 18h16" />
+				</svg>
+				<span>More</span>
+			</button>
+		</nav>
+
 		<script type="application/json" id="topic-labels" set:html={JSON.stringify(topicLabels)} />
 		<script is:inline>
 			(() => {
 				const $ = (selector, root = document) => root.querySelector(selector);
 				const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+				// Mobile bottom bar. Search shows the search field in the
+				// topbar and focuses it (closing it clears the filter).
+				// More opens the sheet with the other sections. CSS only
+				// shows the bar below the mobile breakpoint.
+				const topbar = $('.topbar');
+				const searchTab = $('.tabbar-search');
+				const moreTab = $('.tabbar-more');
+				const sheet = $('#tabsheet');
+				const backdrop = $('.tabsheet-backdrop');
+				const setSheet = (open) => {
+					sheet.hidden = !open;
+					backdrop.hidden = !open;
+					moreTab.setAttribute('aria-expanded', String(open));
+				};
+				const setSearch = (open) => {
+					const field = $('#q');
+					topbar.classList.toggle('search-open', open);
+					searchTab.setAttribute('aria-expanded', String(open));
+					if (open) {
+						field.focus();
+					} else if (field.value) {
+						field.value = '';
+						field.dispatchEvent(new Event('input'));
+					}
+				};
+				moreTab.addEventListener('click', () => setSheet(sheet.hidden));
+				backdrop.addEventListener('click', () => setSheet(false));
+				searchTab.addEventListener('click', () => {
+					setSheet(false);
+					setSearch(!topbar.classList.contains('search-open'));
+				});
+				document.addEventListener('keydown', (event) => {
+					if (event.key === 'Escape' && !sheet.hidden) {
+						setSheet(false);
+						moreTab.focus();
+					}
+				});
 
 				// Code blocks: line-number gutter on multi-line blocks
 				// (single-line commands stay clean) plus a copy button
@@ -348,6 +449,9 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 				if (initial) {
 					q.value = initial;
 					applyFilter();
+					// Mobile: keep the field visible so the active filter can be seen and cleared.
+					topbar.classList.add('search-open');
+					searchTab.setAttribute('aria-expanded', 'true');
 				}
 
 				// Topic filter: clicking a topic chip highlights the items that

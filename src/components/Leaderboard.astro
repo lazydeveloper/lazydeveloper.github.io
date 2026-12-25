@@ -16,6 +16,8 @@ const topicsOf = (data: CollectionEntry<'benchmarks'>['data']) =>
 	detectTopics(`${data.title} ${data.model} ${data.quant} ${data.hardware} ${data.method ?? ''}`).join(' ');
 ---
 
+<!-- Mobile only (CSS): the table is wider than a phone screen. -->
+<p class="table-swipe-hint">Tap a header to sort · swipe for more columns →</p>
 <table data-sortable>
 	<thead>
 		<tr>

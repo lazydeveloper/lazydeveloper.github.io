@@ -146,6 +146,12 @@ kbd {
 .topbar-search button:hover {
 	background: var(--gold-hover);
 }
+/* Magnifier icon: replaces the word "Search" on mobile only. */
+.topbar-search-icon {
+	display: none;
+	width: 18px;
+	height: 18px;
+}
 .topbar-nav {
 	flex: 1 1 0;
 	min-width: 0;
@@ -182,29 +188,125 @@ kbd {
 .topbar .clock::before {
 	content: 'NY ';
 }
-/* Mobile: brand takes its natural width, nav stays on one row,
-   search drops to its own full-width row below. */
+/* Mobile: the topbar keeps only the brand. Navigation and search move
+   to the fixed bottom bar (.tabbar); its Search button shows the search
+   field here as a full-width second row. */
 @media (max-width: 900px) {
-	.topbar-inner {
-		gap: 10px;
-	}
-	.topbar-brand {
-		flex: 0 0 auto;
-	}
 	.topbar-nav {
-		flex: 1 1 auto;
-		flex-wrap: nowrap;
-		gap: 2px;
-	}
-	.topbar-link {
-		padding: 6px 7px;
-		font-size: 13px;
+		display: none;
 	}
 	.topbar-search {
-		order: 3;
-		flex-basis: 100%;
+		display: none;
+		flex: 1 0 100%;
 		max-width: none;
 		min-width: 0;
+	}
+	.topbar.search-open .topbar-search {
+		display: flex;
+	}
+	.topbar-search input {
+		min-width: 0;
+		/* 16px stops iOS Safari zooming the page when the field gets focus. */
+		font-size: 16px;
+	}
+	.topbar-search button {
+		display: flex;
+		align-items: center;
+		padding: 7px 13px;
+	}
+	.topbar-search-text {
+		display: none;
+	}
+	.topbar-search-icon {
+		display: block;
+	}
+}
+/* Mobile bottom bar: Home, Journal, Search, More. Hidden on desktop. */
+.tabbar,
+.tabsheet,
+.tabsheet-backdrop {
+	display: none;
+}
+@media (max-width: 900px) {
+	body {
+		--tabbar-h: 58px;
+		padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+	}
+	.tabbar {
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 40;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+		background: var(--forest-dark);
+		border-top: 1px solid rgba(255, 255, 255, 0.14);
+	}
+	.tabbar-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: rgba(255, 255, 255, 0.74) !important;
+		font-family: var(--sans);
+		font-size: 11px;
+		font-weight: 600;
+		text-decoration: none !important;
+		cursor: pointer;
+	}
+	.tabbar-item svg {
+		width: 22px;
+		height: 22px;
+	}
+	.tabbar-item[aria-current='page'],
+	.tabbar-item[data-current='true'],
+	.tabbar-item[aria-expanded='true'] {
+		color: var(--gold) !important;
+	}
+	.tabbar-item:focus-visible {
+		outline: 2px solid var(--gold);
+		outline-offset: -3px;
+	}
+	.tabsheet-backdrop:not([hidden]) {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 38;
+		background: rgba(0, 0, 0, 0.45);
+	}
+	.tabsheet:not([hidden]) {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+		z-index: 39;
+		padding: 8px;
+		background: var(--forest-dark);
+		border-top: 3px solid var(--gold);
+		border-radius: 12px 12px 0 0;
+	}
+	.tabsheet-link {
+		padding: 13px 14px;
+		border-radius: 5px;
+		color: rgba(255, 255, 255, 0.9) !important;
+		font-size: 15.5px;
+		font-weight: 600;
+		text-decoration: none !important;
+	}
+	.tabsheet-link[aria-current='page'] {
+		color: #fff !important;
+		box-shadow: inset 3px 0 0 var(--gold);
+		background: rgba(255, 255, 255, 0.06);
 	}
 }
 /* Research preview disclaimer bar (maraca.dev pattern) */
@@ -490,27 +592,35 @@ kbd {
 .stats-ribbon-inner {
 	max-width: 1120px;
 	margin: 0 auto;
-	padding: 10px 20px;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	flex-wrap: wrap;
-	font-size: 13px;
-	color: var(--ink-secondary);
-}
-.stats-ribbon-inner strong {
-	font-family: var(--mono);
-	color: var(--ink);
+	padding: 0 20px;
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 a.ribbon-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1px;
+	padding: 11px 2px 10px;
+	border-left: 1px solid var(--border);
+	text-align: center;
+	text-decoration: none !important;
+	font-size: 11.5px;
+	letter-spacing: 0.02em;
 	color: var(--ink-secondary);
 }
-a.ribbon-item:hover {
-	color: var(--link-hover);
-	text-decoration: underline;
+a.ribbon-item:first-child {
+	border-left: 0;
 }
-.ribbon-dot {
-	color: var(--border-strong);
+a.ribbon-item strong {
+	font-family: var(--mono);
+	font-size: 22px;
+	line-height: 1.15;
+	color: var(--forest);
+}
+a.ribbon-item:hover {
+	background: var(--surface-subtle);
+	color: var(--link-hover);
 }
 
 /* ---------- home two-column directory ---------- */
@@ -665,6 +775,8 @@ a.ribbon-item:hover {
 	color: var(--ink-muted);
 }
 .compact-row-desc {
+	/* Block, so the one-line ellipsis applies when the element is a span. */
+	display: block;
 	margin: 3px 0 0;
 	font-size: 12.8px;
 	color: var(--ink-secondary);
@@ -1572,8 +1684,13 @@ tbody tr:hover td {
 	overflow-x: auto;
 	background: var(--surface-subtle);
 }
-.prose pre.has-lines {
+/* Every code block is a flex row: optional line-number gutter, the code,
+   then the copy button. The code keeps its natural width so long lines
+   scroll, and the copy button sticks to the right edge on a solid
+   background instead of sitting on top of the text. */
+.prose pre {
 	display: flex;
+	align-items: flex-start;
 	gap: 12px;
 }
 .prose pre .code-lines {
@@ -1585,32 +1702,30 @@ tbody tr:hover td {
 	padding-right: 10px;
 	white-space: pre;
 }
-.prose pre.has-lines code {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-.prose pre {
-	position: relative;
+.prose pre > code {
+	flex: 1 0 auto;
 }
 .code-copy {
-	position: absolute;
-	top: 6px;
-	right: 6px;
+	position: sticky;
+	right: 0;
+	flex: 0 0 auto;
+	margin: -4px -6px -4px auto;
+	/* Solid cover around the button so text never shows beside or under it. */
+	box-shadow: 12px 0 0 6px var(--surface-subtle), -12px 0 8px 0 var(--surface-subtle);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	padding: 4px 6px;
 	border: 1px solid transparent;
 	border-radius: 4px;
-	background: transparent;
-	color: var(--ink-secondary);
-	opacity: 0.35;
+	background: var(--surface-subtle);
+	color: var(--ink-muted);
 	cursor: pointer;
-	transition: opacity 0.12s, background 0.12s;
+	transition: color 0.12s, border-color 0.12s;
 }
 .code-copy:hover {
-	opacity: 1;
-	background: rgba(0, 0, 0, 0.06);
+	color: var(--ink);
+	border-color: var(--border-strong);
 }
 .prose pre code {
 	background: none;
@@ -1686,4 +1801,100 @@ aside .line {
 }
 aside .line > :last-child {
 	grid-column: 1 / -1;
+}
+
+/* ---------- phone fixes (S-055) ---------- */
+/* Leaderboard hint: phones only. */
+.table-swipe-hint {
+	display: none;
+}
+@media (max-width: 900px) {
+	/* Leaderboard: keep each cell on one line and let the table scroll
+	   sideways, instead of breaking model names over three lines. */
+	table[data-sortable] th,
+	table[data-sortable] td {
+		white-space: nowrap;
+	}
+	.table-swipe-hint {
+		display: block;
+		position: sticky;
+		left: 0;
+		margin: 0;
+		padding: 6px 10px;
+		font-size: 12px;
+		color: var(--ink-muted);
+		border-bottom: 1px solid var(--border);
+	}
+	/* Home leaderboard heading: the hint above the table replaces this one. */
+	.sort-hint {
+		display: none;
+	}
+	.dir-panel-more {
+		white-space: nowrap;
+	}
+	/* Journal list: the filter boxes become compact chip rows so the
+	   entries start higher on the screen. */
+	.dir-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.dir-sidebar {
+		gap: 8px;
+		min-width: 0;
+	}
+	.filter-box {
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 7px 10px;
+	}
+	.filter-title {
+		margin: 0;
+		flex: 0 0 auto;
+		font-size: 11px;
+	}
+	.filter-links {
+		flex-direction: row;
+		gap: 2px;
+		flex: 1;
+		min-width: 0;
+		overflow-x: auto;
+	}
+	.filter-link {
+		width: auto;
+		gap: 6px;
+		white-space: nowrap;
+		padding: 4px 7px;
+		font-size: 12.5px;
+	}
+	.filter-box-keywords .kw-inline-list {
+		margin-top: 0;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		min-width: 0;
+	}
+	.filter-box-keywords .kw-pill {
+		white-space: nowrap;
+		flex: 0 0 auto;
+	}
+}
+@media (max-width: 560px) {
+	/* Home journal rows: reading time and topic count go under the text
+	   as one line instead of a column squeezed beside it. */
+	.compact-row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 5px;
+	}
+	.compact-row-right,
+	.compact-row-right .row-stats-stack {
+		flex-direction: row;
+		gap: 12px;
+		text-align: left;
+	}
+	/* Disclaimer bar: the sentence alone fits on two lines; the badge
+	   repeats its bold opening words. */
+	.disclaimer-badge {
+		display: none;
+	}
 }

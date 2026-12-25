@@ -4,13 +4,17 @@
 import Base from '../../layouts/Base.astro';
 import JournalListRow from '../../components/JournalListRow.astro';
 import { getJournal } from '../../lib/content';
-import { topicLabel } from '../../lib/topics';
+import { mergeTopics, topicLabel } from '../../lib/topics';
 
 const entries = await getJournal();
+// Same topic rule as the home page and the entry pages: the entry's own
+// topics plus the ones detected in its title, excerpt and body.
+const topicsOf = (entry: (typeof entries)[number]) =>
+	mergeTopics(entry.data.topics, `${entry.data.title}\n${entry.data.excerpt ?? ''}\n${entry.body}`);
 
 const topicCounts = new Map<string, number>();
 for (const entry of entries) {
-	for (const topic of entry.data.topics) topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1);
+	for (const topic of topicsOf(entry)) topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1);
 }
 const topics = [...topicCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const draftCount = entries.filter((entry) => entry.data.draft).length;
@@ -62,7 +66,7 @@ const jsonLd = {
 
 					{
 						topics.length > 0 && (
-							<div class="filter-box">
+							<div class="filter-box filter-box-keywords">
 								<h2 class="filter-title">Keywords</h2>
 								<div class="kw-inline-list">
 									{topics.map(([key, count]) => (
@@ -102,7 +106,7 @@ const jsonLd = {
 										title={entry.data.title}
 										date={entry.data.date}
 										excerpt={entry.data.excerpt}
-										topics={entry.data.topics}
+										topics={topicsOf(entry)}
 										draft={entry.data.draft}
 										body={entry.body}
 									/>
