@@ -12,15 +12,24 @@ interface Props {
 	/** One line under the title saying what belongs in this module. */
 	intro: string;
 	items: Item[];
+	/** Meta description for search engines; defaults to the intro. */
+	description?: string;
 }
 
-const { title, intro, items } = Astro.props;
+const { title, intro, items, description = intro } = Astro.props;
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	name: title,
+	description,
+	url: new URL(Astro.url.pathname, Astro.site).toString(),
+};
 ---
 
-<Base title={title} description={intro} hero={false}>
+<Base title={title} description={description} hero={false} jsonLd={jsonLd}>
 	<div class="layout layout-page">
 		<div class="col">
-			<Panel title={title} tag={`${items.length} ${items.length === 1 ? 'item' : 'items'}`}>
+			<Panel title={title} level={1} tag={`${items.length} ${items.length === 1 ? 'item' : 'items'}`}>
 				<p class="body muted" style="border-bottom:1px solid var(--line2)">{intro}</p>
 				{
 					Astro.slots.has('default') ? (

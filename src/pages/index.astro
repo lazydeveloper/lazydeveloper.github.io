@@ -17,6 +17,7 @@ import {
 	getJournal,
 	getProjects,
 	getResearch,
+	getSite,
 	getTools,
 } from '../lib/content';
 import { detectTopics } from '../lib/topics';
@@ -29,6 +30,28 @@ const [items, journal, research, allBenchmarks, tools, projects] = await Promise
 	getTools(),
 	getProjects(),
 ]);
+
+const { profile } = await getSite();
+const siteUrl = Astro.site?.toString();
+const person = {
+	'@type': 'Person',
+	name: 'Siva Inampudi',
+	alternateName: 'Shiva',
+	url: siteUrl,
+	sameAs: profile.links.map((link) => link.url).filter((url): url is string => Boolean(url?.startsWith('http'))),
+};
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		name: profile.name,
+		url: siteUrl,
+		description: profile.tagline,
+		inLanguage: 'en',
+		publisher: person,
+	},
+	{ '@context': 'https://schema.org', ...person, description: profile.bio },
+];
 
 const benchmarks = current(allBenchmarks);
 const activeProjects = projects.filter((project) => project.data.status === 'active');
@@ -52,7 +75,7 @@ const quickstart = [
 ].join('\n');
 ---
 
-<Base hero={false}>
+<Base hero={false} jsonLd={jsonLd}>
 	<!-- Hero band: intro on the left, quickstart card on the right. -->
 	<HeroBand heading="I'm Shiva, building things in AI.">
 		<div class="hero-quickstart-card">
