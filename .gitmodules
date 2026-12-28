@@ -1,4 +1,0 @@
-[submodule "static/cv"]
-	path = public/cv
-	url = https://github.com/lazydeveloper/resume.git
-	branch = main
