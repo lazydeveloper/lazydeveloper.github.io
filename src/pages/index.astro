@@ -64,6 +64,14 @@ const topicsOf = (text: string) => detectTopics(text);
 // The hero's right-hand Quickstart card is hidden for now. Set this to true
 // to bring it back; the card markup and its data below are kept intact.
 const showQuickstart = false;
+// Stats ribbon: `one` / `many` are the desktop text line, `short` is the phone tile label.
+const stats = [
+	{ href: '/journal/', count: journal.length, one: 'journal entry', many: 'journal entries', short: 'Journal' },
+	{ href: '/research/', count: research.length, one: 'research note', many: 'research notes', short: 'Research' },
+	{ href: '/benchmarks/', count: allBenchmarks.length, one: 'benchmark record', many: 'benchmark records', short: 'Benchmarks' },
+	{ href: '/tools/', count: tools.length, one: 'tool or package', many: 'tools & packages', short: 'Tools' },
+	{ href: '/projects/', count: activeProjects.length, one: 'active project', many: 'active projects', short: 'Projects' },
+];
 const heroTool =
 	tools.find((tool) => tool.id === 'localbench') ?? tools.find((tool) => tool.data.install) ?? tools[0];
 const quickstart = [
@@ -99,13 +107,19 @@ const quickstart = [
 
 	<!-- Stats ribbon: counts link into their sections. -->
 	<div class="stats-ribbon">
-		<!-- Number tiles: five equal columns, a large count over a short label; each links to its section. -->
+		<!-- Desktop: one text line with dot separators. Phones (CSS): number tiles with the short label; a stat whose count is 0 gets no tile. -->
 		<div class="stats-ribbon-inner">
-			<a class="ribbon-item" href="/journal/"><strong>{journal.length}</strong> <span>Journal</span></a>
-			<a class="ribbon-item" href="/research/"><strong>{research.length}</strong> <span>Research</span></a>
-			<a class="ribbon-item" href="/benchmarks/"><strong>{allBenchmarks.length}</strong> <span>Benchmarks</span></a>
-			<a class="ribbon-item" href="/tools/"><strong>{tools.length}</strong> <span>Tools</span></a>
-			<a class="ribbon-item" href="/projects/" title="Active projects"><strong>{activeProjects.length}</strong> <span>Projects</span></a>
+			{
+				stats.map((stat, index) => (
+					<>
+						{index > 0 && <span class="ribbon-dot">·</span>}
+						<a class:list={['ribbon-item', { 'ribbon-zero': stat.count === 0 }]} href={stat.href}>
+							<strong>{stat.count}</strong> <span class="ribbon-long">{stat.count === 1 ? stat.one : stat.many}</span>
+							<span class="ribbon-short">{stat.short}</span>
+						</a>
+					</>
+				))
+			}
 		</div>
 	</div>
 
