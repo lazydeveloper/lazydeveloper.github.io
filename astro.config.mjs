@@ -40,8 +40,6 @@ for (const [section, field] of Object.entries(DATE_FIELD)) {
 export default defineConfig({
 	site: 'https://shiva.dev',
 	integrations: [markdoc(), sitemap({
-			// The resume site is a submodule served at /cv/, outside Astro's pages.
-			customPages: ['https://shiva.dev/cv/'],
 			serialize(item) {
 				const date = lastmod.get(new URL(item.url).pathname);
 				return date ? { ...item, lastmod: new Date(date).toISOString() } : item;

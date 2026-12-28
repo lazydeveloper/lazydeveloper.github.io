@@ -8,7 +8,5 @@ facts: []
 links:
   - label: GitHub
     url: https://github.com/lazydeveloper
-  - label: CV
-    url: /cv/
   - label: RSS
     url: /rss.xml
