@@ -20,7 +20,7 @@ import {
 	getSite,
 	getTools,
 } from '../lib/content';
-import { detectTopics } from '../lib/topics';
+import { detectTopics, mergeTopics } from '../lib/topics';
 
 const [items, journal, research, allBenchmarks, tools, projects] = await Promise.all([
 	getItems(),
@@ -61,6 +61,17 @@ const recordsOf = (entry: (typeof research)[number]) =>
 const latestRun = [...allBenchmarks].sort((a, b) => b.data.runDate.valueOf() - a.data.runDate.valueOf())[0];
 const topicsOf = (text: string) => detectTopics(text);
 
+// The hero's right-hand Quickstart card is hidden for now. Set this to true
+// to bring it back; the card markup and its data below are kept intact.
+const showQuickstart = false;
+// Stats ribbon: `one` / `many` are the desktop text line, `short` is the phone tile label.
+const stats = [
+	{ href: '/journal/', count: journal.length, one: 'journal entry', many: 'journal entries', short: 'Journal' },
+	{ href: '/research/', count: research.length, one: 'research note', many: 'research notes', short: 'Research' },
+	{ href: '/benchmarks/', count: allBenchmarks.length, one: 'benchmark record', many: 'benchmark records', short: 'Benchmarks' },
+	{ href: '/tools/', count: tools.length, one: 'tool or package', many: 'tools & packages', short: 'Tools' },
+	{ href: '/projects/', count: activeProjects.length, one: 'active project', many: 'active projects', short: 'Projects' },
+];
 const heroTool =
 	tools.find((tool) => tool.id === 'localbench') ?? tools.find((tool) => tool.data.install) ?? tools[0];
 const quickstart = [
@@ -76,8 +87,10 @@ const quickstart = [
 ---
 
 <Base hero={false} jsonLd={jsonLd}>
-	<!-- Hero band: intro on the left, quickstart card on the right. -->
+	<!-- Hero band: intro on the left; the quickstart card on the right is hidden (showQuickstart). -->
 	<HeroBand heading="I'm Shiva, building things in AI.">
+		{
+			showQuickstart && (
 		<div class="hero-quickstart-card">
 			<div class="hero-qs-head">
 				<span class="hero-qs-title">Quickstart</span>
@@ -88,20 +101,25 @@ const quickstart = [
 				{latestRun ? `Latest run: ${latestRun.data.model} ${latestRun.data.quant} on ${latestRun.data.hardware} · ${fmtDate(latestRun.data.runDate)}` : 'No benchmark runs recorded yet.'}
 			</div>
 		</div>
+			)
+		}
 	</HeroBand>
 
 	<!-- Stats ribbon: counts link into their sections. -->
 	<div class="stats-ribbon">
+		<!-- Desktop: one text line with dot separators. Phones (CSS): number tiles with the short label; a stat whose count is 0 gets no tile. -->
 		<div class="stats-ribbon-inner">
-			<a class="ribbon-item" href="/journal/"><strong>{journal.length}</strong> journal entries</a>
-			<span class="ribbon-dot">·</span>
-			<a class="ribbon-item" href="/research/"><strong>{research.length}</strong> research notes</a>
-			<span class="ribbon-dot">·</span>
-			<a class="ribbon-item" href="/benchmarks/"><strong>{allBenchmarks.length}</strong> benchmark records</a>
-			<span class="ribbon-dot">·</span>
-			<a class="ribbon-item" href="/tools/"><strong>{tools.length}</strong> tools &amp; packages</a>
-			<span class="ribbon-dot">·</span>
-			<a class="ribbon-item" href="/projects/"><strong>{activeProjects.length}</strong> active projects</a>
+			{
+				stats.map((stat, index) => (
+					<>
+						{index > 0 && <span class="ribbon-dot">·</span>}
+						<a class:list={['ribbon-item', { 'ribbon-zero': stat.count === 0 }]} href={stat.href}>
+							<strong>{stat.count}</strong> <span class="ribbon-long">{stat.count === 1 ? stat.one : stat.many}</span>
+							<span class="ribbon-short">{stat.short}</span>
+						</a>
+					</>
+				))
+			}
 		</div>
 	</div>
 
@@ -112,7 +130,7 @@ const quickstart = [
 				<div class="dir-panel-head">
 					<h2 class="dir-panel-title">Benchmark leaderboard</h2>
 					<div class="dir-panel-head-right">
-						<span class="small muted">Click a column header to sort.</span>
+						<span class="small muted sort-hint">Click a column header to sort.</span>
 						<a class="dir-panel-more" href="/benchmarks/">View all records →</a>
 					</div>
 				</div>
@@ -144,7 +162,7 @@ const quickstart = [
 									title={entry.data.title}
 									date={entry.data.date}
 									excerpt={entry.data.excerpt}
-									topics={topicsOf(`${entry.data.title} ${entry.data.excerpt ?? ''} ${entry.body}`)}
+									topics={mergeTopics(entry.data.topics, `${entry.data.title}\n${entry.data.excerpt ?? ''}\n${entry.body}`)}
 									draft={entry.data.draft}
 									body={entry.body}
 								/>
