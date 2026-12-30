@@ -1,24 +1,44 @@
 ---
-import Leaderboard from '../../components/Leaderboard.astro';
-import List from '../../layouts/List.astro';
-import { getBenchmarks, getItems } from '../../lib/content';
+// Benchmarks directory page: filters on the left, the sortable table of
+// records on the right. Sorting is done from the table headers.
+import Leaderboard, { benchmarkTopics } from '../../components/Leaderboard.astro';
+import Directory from '../../layouts/Directory.astro';
+import { getBenchmarks } from '../../lib/content';
+import { countTopicKeys, countValues } from '../../lib/facets';
 
 const records = await getBenchmarks();
-const items = (await getItems()).filter((item) => item.kind === 'benchmark');
+
+const facets = [
+	{
+		key: 'hardware',
+		title: 'Hardware',
+		allLabel: 'All hardware',
+		options: countValues(records.map((record) => record.data.hardware)),
+	},
+	{
+		key: 'engine',
+		title: 'Engine',
+		allLabel: 'All engines',
+		options: countValues(records.map((record) => record.data.engine)),
+	},
+	{
+		key: 'quant',
+		title: 'Quantization',
+		allLabel: 'All quants',
+		options: countValues(records.map((record) => record.data.quant)),
+	},
+];
 ---
 
-<List
+<Directory
 	title="Benchmarks"
 	intro="Measurement records only: model, quantization, hardware, numbers, method and run date. A published record is never overwritten; a newer run supersedes it."
-	items={items}
+	total={records.length}
+	noun={['record', 'records']}
+	facets={facets}
+	topics={countTopicKeys(records.map((record) => benchmarkTopics(record.data)))}
 >
-	{
-		records.length > 0 ? (
-			<div class="flush">
-				<Leaderboard records={records} full />
-			</div>
-		) : (
-			<p class="body empty">No benchmark records published yet.</p>
-		)
-	}
-</List>
+	<div class="table-scroll">
+		<Leaderboard records={records} />
+	</div>
+</Directory>

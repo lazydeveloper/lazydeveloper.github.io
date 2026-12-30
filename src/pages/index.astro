@@ -53,7 +53,16 @@ const jsonLd = [
 	{ '@context': 'https://schema.org', ...person, description: profile.bio },
 ];
 
-const benchmarks = current(allBenchmarks);
+// Home page limits: the 6 most recently run benchmark records, 6 journal
+// entries, 4 research notes and 8 topics.
+const recentIds = new Set(
+	current(allBenchmarks)
+		.toSorted((a, b) => b.data.runDate.valueOf() - a.data.runDate.valueOf())
+		.slice(0, 6)
+		.map((record) => record.id),
+);
+// Filtered from the score-sorted list, so the table still opens best score first.
+const benchmarks = allBenchmarks.filter((record) => recentIds.has(record.id));
 const activeProjects = projects.filter((project) => project.data.status === 'active');
 const projectTitleOf = (id?: string) => projects.find((project) => project.id === id)?.data.title;
 const recordsOf = (entry: (typeof research)[number]) =>
@@ -125,7 +134,7 @@ const quickstart = [
 
 	<div class="home-body">
 		<div class="container">
-			<!-- Full sortable leaderboard, at the top of the home page. -->
+			<!-- Sortable leaderboard of the most recent records, at the top of the home page. -->
 			<section id="bench">
 				<div class="dir-panel-head">
 					<h2 class="dir-panel-title">Benchmark leaderboard</h2>
@@ -138,7 +147,7 @@ const quickstart = [
 					benchmarks.length > 0 ? (
 						<div class="pkg-list">
 							<div class="table-scroll">
-								<Leaderboard records={benchmarks} full />
+								<Leaderboard records={benchmarks} />
 							</div>
 						</div>
 					) : (
@@ -204,7 +213,7 @@ const quickstart = [
 					<h2 class="dir-panel-title">Browse by topic</h2>
 					<a class="dir-panel-more" href="/topics/">View all topics →</a>
 				</div>
-				<TopicTiles items={items} />
+				<TopicTiles items={items} limit={8} />
 			</section>
 
 		</div>

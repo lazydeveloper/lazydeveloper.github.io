@@ -1,0 +1,68 @@
+---
+// One row in a directory page (tools, projects): title link with a small tag
+// and pills, a one-line description, a meta line with topic pills, and
+// right-aligned stats with a link button. Same look as the Journal rows.
+import { topicLabel } from '../lib/topics';
+
+interface Props {
+	href: string;
+	title: string;
+	/** Small monospace text after the title, e.g. a version. */
+	tag?: string;
+	/** Grey pill after the title, e.g. the kind. */
+	kind?: string;
+	/** Amber pills after the title, e.g. "draft" or a non-default status. */
+	flags?: string[];
+	desc?: string;
+	/** Short facts on the meta line. */
+	meta?: string[];
+	topics?: string[];
+	stats?: { value: string | number; label: string }[];
+	/** Text of the link button. */
+	cta?: string;
+	/** Filter and sort attributes read by the Directory layout. */
+	[key: `data-${string}`]: string | number | undefined;
+}
+
+const { href, title, tag, kind, flags = [], desc, meta = [], topics = [], stats = [], cta = 'View →', ...attrs } = Astro.props;
+---
+
+<article class="list-row" data-row data-item data-topics={topics.join(' ')} data-search={`${title} ${desc ?? ''}`.toLowerCase()} {...attrs}>
+	<div class="list-row-left">
+		<div class="list-row-title">
+			<a class="pkg-name-lg" href={href}>{title}</a>
+			{tag && <span class="pkg-ver">{tag}</span>}
+			{kind && <span class="kind-pill kind-lib">{kind}</span>}
+			{flags.map((flag) => <span class="proof-inline proof-warn">{flag}</span>)}
+		</div>
+		{desc && <p class="list-row-desc">{desc}</p>}
+		<div class="list-row-meta">
+			{meta.map((fact) => <span class="meta-item">{fact}</span>)}
+			{
+				topics.length > 0 && (
+					<span class="kw-inline-list">
+						{topics.map((topic) => (
+							<button type="button" class="kw-pill" data-topic={topic}>
+								{topicLabel(topic)}
+							</button>
+						))}
+					</span>
+				)
+			}
+		</div>
+	</div>
+	<div class="list-row-right">
+		{
+			stats.length > 0 && (
+				<div class="row-stats-stack">
+					{stats.map((stat) => (
+						<div class="row-metric">
+							<strong>{stat.value}</strong> {stat.label}
+						</div>
+					))}
+				</div>
+			)
+		}
+		<a class="row-copy-btn" href={href}>{cta}</a>
+	</div>
+</article>

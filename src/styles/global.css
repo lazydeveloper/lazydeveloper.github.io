@@ -1113,6 +1113,17 @@ button.kw-pill {
 	color: var(--forest);
 	text-decoration: none;
 }
+/* Directory layout (research, benchmarks, tools, projects): a row switched
+   off by the sidebar filters. Separate from .hidden, which the search owns. */
+.dir-off {
+	display: none !important;
+}
+/* Rows that are cards with their own border: stacked, no shared box. */
+.dir-rows-bare {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
 @media (max-width: 900px) {
 	.dir-layout {
 		grid-template-columns: 1fr;

@@ -162,7 +162,7 @@ const topicLabels = Object.fromEntries(TOPICS.map((topic) => [topic.key, topic.l
 		<footer class="footerbar">
 			<div class="footerbar-inner">
 				<span>
-					<strong>{profile.name}</strong> · {tagline} · © {new Date().getFullYear()}
+					<strong>{profile.name}</strong> · {tagline} · © {Math.max(2027, new Date().getFullYear())}
 				</span>
 				<span>
 					<a href="/rss.xml">RSS</a> · <a href="/sitemap-index.xml">sitemap</a> · <a href="/topics/">topics</a>
