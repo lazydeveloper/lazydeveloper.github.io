@@ -123,6 +123,7 @@ const profile = defineCollection({
 		name: z.string(),
 		tagline: text,
 		bio: text,
+		searchDescription: text,
 		quote: text,
 		since: text,
 		email: text,

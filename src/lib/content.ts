@@ -197,6 +197,7 @@ const emptyProfile: CollectionEntry<'profile'>['data'] = {
 	name: 'shiva.dev',
 	tagline: undefined,
 	bio: undefined,
+	searchDescription: undefined,
 	quote: undefined,
 	since: undefined,
 	email: undefined,
