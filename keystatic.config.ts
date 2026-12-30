@@ -264,6 +264,11 @@ export default config({
 				name: fields.text({ label: 'Name', validation: { isRequired: true } }),
 				tagline: fields.text({ label: 'Tagline', description: 'Shown next to the name in the top bar.' }),
 				bio: fields.text({ label: 'Bio', multiline: true }),
+				searchDescription: fields.text({
+					label: 'Search description',
+					description: 'Home page description for search results. Keep it under 160 characters. Empty means the bio is used.',
+					multiline: true,
+				}),
 				quote: fields.text({ label: 'Quote', description: 'Optional pull quote under the bio.', multiline: true }),
 				since: fields.text({ label: 'Since', description: 'For example "est. 2023".' }),
 				email: fields.text({ label: 'Contact email' }),

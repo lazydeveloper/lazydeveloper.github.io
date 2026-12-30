@@ -86,7 +86,7 @@ const quickstart = [
 ].join('\n');
 ---
 
-<Base hero={false} jsonLd={jsonLd}>
+<Base description={profile.searchDescription || undefined} hero={false} jsonLd={jsonLd}>
 	<!-- Hero band: intro on the left; the quickstart card on the right is hidden (showQuickstart). -->
 	<HeroBand heading="I'm Shiva, building things in AI.">
 		{
