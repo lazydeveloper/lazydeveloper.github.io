@@ -1,8 +1,68 @@
 ---
-import List from '../../layouts/List.astro';
-import { getItems } from '../../lib/content';
+// Tools & packages directory page: filters on the left, one row per tool.
+import DirectoryRow from '../../components/DirectoryRow.astro';
+import Directory from '../../layouts/Directory.astro';
+import { fmtDate, getItems, getTools, prettyDate } from '../../lib/content';
+import { capitalize, countTopicKeys, countValues } from '../../lib/facets';
 
-const items = (await getItems()).filter((item) => item.kind === 'tool');
+const [allItems, tools] = await Promise.all([getItems(), getTools()]);
+const items = allItems.filter((item) => item.kind === 'tool');
+const topicsOf = (id: string) => items.find((item) => item.id === id)?.topics ?? [];
+
+const facets = [
+	{
+		key: 'kind',
+		title: 'Kind',
+		allLabel: 'All kinds',
+		options: countValues(tools.map((tool) => tool.data.kind), capitalize),
+	},
+	{
+		key: 'status',
+		title: 'Status',
+		allLabel: 'Any status',
+		options: countValues(tools.map((tool) => tool.data.status), capitalize),
+	},
+	{
+		key: 'language',
+		title: 'Language',
+		allLabel: 'All languages',
+		options: countValues(tools.map((tool) => tool.data.language)),
+	},
+];
+const sorts = [
+	{ label: 'Newest first', key: 'date', descending: true },
+	{ label: 'Oldest first', key: 'date' },
+	{ label: 'Name A–Z', key: 'title' },
+];
 ---
 
-<List title="Tools & packages" intro="Things you can install or run: repository, install command, version and status." items={items} />
+<Directory
+	title="Tools & packages"
+	intro="Things you can install or run: repository, install command, version and status."
+	total={tools.length}
+	noun={['tool', 'tools']}
+	facets={facets}
+	topics={countTopicKeys(tools.map((tool) => topicsOf(tool.id)))}
+	sorts={sorts}
+>
+	{
+		tools.map(({ id, data }) => (
+			<DirectoryRow
+				href={`/tools/${id}/`}
+				title={data.title}
+				tag={data.version && (/^\d/.test(data.version) ? `v${data.version}` : data.version)}
+				kind={data.kind}
+				flags={[data.draft && 'draft', data.status !== 'active' && data.status].filter((flag): flag is string => Boolean(flag))}
+				desc={data.summary}
+				meta={[`Updated ${prettyDate(data.date)}`]}
+				topics={topicsOf(id)}
+				stats={data.language ? [{ value: data.language, label: '' }] : []}
+				data-f-kind={data.kind}
+				data-f-status={data.status}
+				data-f-language={data.language}
+				data-date={fmtDate(data.date)}
+				data-title={data.title}
+			/>
+		))
+	}
+</Directory>

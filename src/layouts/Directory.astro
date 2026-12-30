@@ -1,0 +1,190 @@
+---
+// Directory page for one module, in the same layout as the Journal page:
+// header, filter sidebar on the left, results bar and the rows on the right.
+//
+// The default slot holds the rows. Each row carries `data-row`, one
+// `data-f-<facet key>` attribute per facet, and a `data-<key>` attribute for
+// each sort option. The script below filters and sorts on those attributes.
+import { topicLabel } from '../lib/topics';
+import Base from './Base.astro';
+
+export interface Facet {
+	/** Attribute suffix: rows carry `data-f-<key>`. */
+	key: string;
+	title: string;
+	/** Label of the "no filter" link, e.g. "All notes". */
+	allLabel: string;
+	options: { value: string; label: string; count: number }[];
+}
+
+export interface SortOption {
+	label: string;
+	/** Row attribute to sort on: `data-<key>`. */
+	key: string;
+	numeric?: boolean;
+	descending?: boolean;
+}
+
+interface Props {
+	title: string;
+	/** One line under the title saying what belongs in this module. */
+	intro: string;
+	/** Number of rows in the slot. */
+	total: number;
+	/** Singular and plural name of a row, e.g. ['note', 'notes']. */
+	noun: [string, string];
+	facets?: Facet[];
+	/** Topic keys with their row counts, for the Keywords box. */
+	topics?: [string, number][];
+	/** Sort options; the first is the order the rows are rendered in. */
+	sorts?: SortOption[];
+	/** Rows bring their own border (cards): no shared white box around them. */
+	bare?: boolean;
+}
+
+const { title, intro, total, noun, facets = [], topics = [], sorts = [], bare = false } = Astro.props;
+const shownFacets = facets.filter((facet) => facet.options.length > 0);
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	name: title,
+	description: intro,
+	url: new URL(Astro.url.pathname, Astro.site).toString(),
+};
+---
+
+<Base title={title} description={intro} hero={false} jsonLd={jsonLd}>
+	<div class="dir-page">
+		<div class="container">
+			<header class="dir-header">
+				<h1 class="dir-title">{title}</h1>
+				<p class="dir-sub">{intro}</p>
+			</header>
+
+			<div class="dir-layout">
+				<aside class="dir-sidebar">
+					{
+						shownFacets.map((facet) => (
+							<div class="filter-box">
+								<h2 class="filter-title">{facet.title}</h2>
+								<div class="filter-links">
+									<button type="button" class="filter-link filter-link-active" data-facet={facet.key} data-value="">
+										<span>{facet.allLabel}</span>
+										<span class="filter-count">{total}</span>
+									</button>
+									{facet.options.map((option) => (
+										<button type="button" class="filter-link" data-facet={facet.key} data-value={option.value}>
+											<span>{option.label}</span>
+											<span class="filter-count">{option.count}</span>
+										</button>
+									))}
+								</div>
+							</div>
+						))
+					}
+					{
+						topics.length > 0 && (
+							<div class="filter-box filter-box-keywords">
+								<h2 class="filter-title">Keywords</h2>
+								<div class="kw-inline-list">
+									{topics.map(([key, count]) => (
+										<button type="button" class="kw-pill" data-topic={key}>
+											{topicLabel(key)} ({count})
+										</button>
+									))}
+								</div>
+							</div>
+						)
+					}
+				</aside>
+
+				<div>
+					<div class="results-bar">
+						<span class="results-count" id="dir-count" data-one={noun[0]} data-many={noun[1]}>
+							Showing {total} {total === 1 ? noun[0] : noun[1]}
+						</span>
+						{
+							sorts.length > 0 && (
+								<span class="sort-wrap">
+									<label class="sort-label" for="dir-sort">
+										Sort by
+									</label>
+									<select class="sort-select" id="dir-sort">
+										{sorts.map((sort) => (
+											<option
+												data-key={sort.key}
+												data-numeric={sort.numeric ? '1' : undefined}
+												data-descending={sort.descending ? '1' : undefined}
+											>
+												{sort.label}
+											</option>
+										))}
+									</select>
+								</span>
+							)
+						}
+					</div>
+
+					<div class={bare ? 'dir-rows dir-rows-bare' : 'dir-rows results-list'} id="dir-rows">
+						{total > 0 ? <slot /> : <p class="pkg-empty">Nothing published here yet.</p>}
+					</div>
+					<p class="pkg-empty hidden" id="dir-none">Nothing matches these filters.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script is:inline>
+		(() => {
+			const box = document.getElementById('dir-rows');
+			const rows = [...box.querySelectorAll('[data-row]')];
+			if (rows.length === 0) return;
+			const countEl = document.getElementById('dir-count');
+			const none = document.getElementById('dir-none');
+			const buttons = [...document.querySelectorAll('[data-facet]')];
+			// One chosen value per facet; '' means no filter.
+			const chosen = {};
+
+			const apply = () => {
+				let visible = 0;
+				for (const row of rows) {
+					const show = Object.entries(chosen).every(
+						([key, value]) => value === '' || row.getAttribute('data-f-' + key) === value,
+					);
+					row.classList.toggle('dir-off', !show);
+					if (show) visible += 1;
+				}
+				countEl.textContent = `Showing ${visible} ${visible === 1 ? countEl.dataset.one : countEl.dataset.many}`;
+				box.classList.toggle('hidden', visible === 0);
+				none.classList.toggle('hidden', visible !== 0);
+			};
+
+			for (const button of buttons) {
+				button.addEventListener('click', () => {
+					chosen[button.dataset.facet] = button.dataset.value;
+					for (const other of buttons) {
+						if (other.dataset.facet === button.dataset.facet) {
+							other.classList.toggle('filter-link-active', other === button);
+						}
+					}
+					apply();
+				});
+			}
+
+			const sortSelect = document.getElementById('dir-sort');
+			if (sortSelect) {
+				sortSelect.addEventListener('change', () => {
+					const { key, numeric, descending } = sortSelect.selectedOptions[0].dataset;
+					const value = (row) => row.getAttribute('data-' + key) ?? '';
+					rows.sort((a, b) => {
+						const order = numeric
+							? Number(value(a)) - Number(value(b))
+							: value(a).localeCompare(value(b), undefined, { numeric: true, sensitivity: 'base' });
+						return descending ? -order : order;
+					});
+					rows[0].parentNode.append(...rows);
+				});
+			}
+		})();
+	</script>
+</Base>

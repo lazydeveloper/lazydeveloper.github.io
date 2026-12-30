@@ -1,8 +1,68 @@
 ---
-import List from '../../layouts/List.astro';
-import { getItems } from '../../lib/content';
+// Research directory page: filters on the left, and each note shown as the
+// research card the home page uses.
+import ResearchCard from '../../components/ResearchCard.astro';
+import Directory from '../../layouts/Directory.astro';
+import { fmtDate, getBenchmarks, getItems, getProjects, getResearch } from '../../lib/content';
+import { capitalize, countTopicKeys, countValues } from '../../lib/facets';
 
-const items = (await getItems()).filter((item) => item.kind === 'research');
+const [allItems, research, benchmarks, projects] = await Promise.all([
+	getItems(),
+	getResearch(),
+	getBenchmarks(),
+	getProjects(),
+]);
+const items = allItems.filter((item) => item.kind === 'research');
+
+const recordsOf = (entry: (typeof research)[number]) =>
+	benchmarks.filter((record) => entry.data.benchmarks.includes(record.id));
+const projectTitleOf = (id?: string) => projects.find((project) => project.id === id)?.data.title;
+const topicsOf = (id: string) => items.find((item) => item.id === id)?.topics ?? [];
+
+const facets = [
+	{
+		key: 'status',
+		title: 'Status',
+		allLabel: 'All notes',
+		options: countValues(research.map((entry) => entry.data.status), capitalize),
+	},
+	{
+		key: 'project',
+		title: 'Project',
+		allLabel: 'All projects',
+		options: countValues(research.map((entry) => projectTitleOf(entry.data.project))),
+	},
+];
+const sorts = [
+	{ label: 'Newest first', key: 'date', descending: true },
+	{ label: 'Oldest first', key: 'date' },
+	{ label: 'Title A–Z', key: 'title' },
+];
 ---
 
-<List title="Research" intro="Evidence: a question, a method, findings and a way to reproduce them." items={items} />
+<Directory
+	title="Research"
+	intro="Evidence: a question, a method, findings and a way to reproduce them."
+	total={research.length}
+	noun={['note', 'notes']}
+	facets={facets}
+	topics={countTopicKeys(research.map((entry) => topicsOf(entry.id)))}
+	sorts={sorts}
+	bare
+>
+	{
+		research.map((entry) => (
+			<ResearchCard
+				entry={entry}
+				records={recordsOf(entry)}
+				projectTitle={projectTitleOf(entry.data.project)}
+				topics={topicsOf(entry.id)}
+				data-row
+				data-f-status={entry.data.status}
+				data-f-project={projectTitleOf(entry.data.project)}
+				data-date={fmtDate(entry.data.date)}
+				data-title={entry.data.title}
+			/>
+		))
+	}
+</Directory>

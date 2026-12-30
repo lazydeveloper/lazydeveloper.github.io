@@ -25,7 +25,7 @@ const records = (await getBenchmarks()).filter((record) => entry.data.benchmarks
 		records.length > 0 && (
 			<Panel title="Benchmark records" tag="this research is based on" slot="after" id="benchmark-records">
 				<div class="flush">
-					<Leaderboard records={records} full />
+					<Leaderboard records={records} />
 				</div>
 			</Panel>
 		)

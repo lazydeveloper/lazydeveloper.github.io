@@ -1,5 +1,5 @@
 ---
-// One research note as a home-page card: title, status and date, the
+// One research note as a card (home page and /research/): title, status and date, the
 // research question, linked benchmark records (best score / tok/s),
 // project, and topic pills. The whole card is one link.
 import type { CollectionEntry } from 'astro:content';
@@ -13,15 +13,17 @@ interface Props {
 	/** Title of the project this note is filed under, if any. */
 	projectTitle?: string;
 	topics?: string[];
+	/** Filter and sort attributes read by the Directory layout. */
+	[key: `data-${string}`]: string | boolean | undefined;
 }
 
-const { entry, records, projectTitle, topics = [] } = Astro.props;
+const { entry, records, projectTitle, topics = [], ...attrs } = Astro.props;
 const { title, question, status, date } = entry.data;
 const best = records.toSorted((a, b) => (b.data.score ?? 0) - (a.data.score ?? 0))[0];
 const search = topics.map(topicLabel).join(' ').toLowerCase();
 ---
 
-<article class="research-card" data-item data-topics={topics.join(' ')} data-search={search}>
+<article class="research-card" data-item data-topics={topics.join(' ')} data-search={search} {...attrs}>
 	<div class="research-card-top">
 		<a class="research-card-title" href={`/research/${entry.id}/`}>{title}</a>
 		<span class={`research-card-status status-${status}`}>{status}</span>

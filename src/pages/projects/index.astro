@@ -1,8 +1,57 @@
 ---
-import List from '../../layouts/List.astro';
-import { getItems } from '../../lib/content';
+// Projects directory page: filters on the left, one row per project.
+import DirectoryRow from '../../components/DirectoryRow.astro';
+import Directory from '../../layouts/Directory.astro';
+import { fmtDate, getItems, getProjects, prettyDate } from '../../lib/content';
+import { capitalize, countTopicKeys, countValues } from '../../lib/facets';
 
-const items = (await getItems()).filter((item) => item.kind === 'project');
+const [allItems, projects] = await Promise.all([getItems(), getProjects()]);
+const items = allItems.filter((item) => item.kind === 'project');
+const topicsOf = (id: string) => items.find((item) => item.id === id)?.topics ?? [];
+// Research, benchmarks, tools and posts filed under a project.
+const filedUnder = (id: string) => allItems.filter((item) => item.project === id).length;
+
+const facets = [
+	{
+		key: 'status',
+		title: 'Status',
+		allLabel: 'All projects',
+		options: countValues(projects.map((project) => project.data.status), capitalize),
+	},
+];
+const sorts = [
+	{ label: 'Newest first', key: 'date', descending: true },
+	{ label: 'Oldest first', key: 'date' },
+	{ label: 'Title A–Z', key: 'title' },
+	{ label: 'Most items', key: 'items', numeric: true, descending: true },
+];
 ---
 
-<List title="Projects" intro="Umbrellas: a goal, a status, and a timeline of the research, benchmarks, tools and posts filed under it." items={items} />
+<Directory
+	title="Projects"
+	intro="Umbrellas: a goal, a status, and a timeline of the research, benchmarks, tools and posts filed under it."
+	total={projects.length}
+	noun={['project', 'projects']}
+	facets={facets}
+	topics={countTopicKeys(projects.map((project) => topicsOf(project.id)))}
+	sorts={sorts}
+>
+	{
+		projects.map(({ id, data }) => (
+			<DirectoryRow
+				href={`/projects/${id}/`}
+				title={data.title}
+				kind={data.status}
+				flags={data.draft ? ['draft'] : []}
+				desc={data.goal}
+				meta={[`Started ${prettyDate(data.started)}`]}
+				topics={topicsOf(id)}
+				stats={[{ value: filedUnder(id), label: filedUnder(id) === 1 ? 'item' : 'items' }]}
+				data-f-status={data.status}
+				data-date={fmtDate(data.started)}
+				data-title={data.title}
+				data-items={filedUnder(id)}
+			/>
+		))
+	}
+</Directory>
